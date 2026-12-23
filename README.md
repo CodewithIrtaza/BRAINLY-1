@@ -1,48 +1,139 @@
 # Brainly
 
-Brainly turns a business's website, documents, FAQs, products, and policies into a branded AI agent that answers customers in Urdu, Roman Urdu, and English, captures and qualifies leads, performs actions (booking, order lookup, ticket creation), and escalates to humans with full context — all via one JavaScript snippet.
+Turn a business's website, documents, FAQs, products, and policies into a branded AI agent that answers customers in Urdu, Roman Urdu, and English, captures and qualifies leads, performs actions, and escalates to humans — all via one JavaScript snippet.
 
-## Features
+## Stack
 
-- Knowledge ingestion: website crawl, PDF, DOCX, CSV, FAQs, product catalog, policies with auto-sync and status tracking
-- Branded chat widget with auto-detected logo, colors, fonts, theme from website + universal JS snippet
-- Multi-channel: Website widget + WhatsApp Business (Cloud API)
-- Action execution: Lead capture, Booking (Calendly), Order lookup, Ticket creation, Payment links, Custom API actions
-- Multi-language: English, Urdu, Roman Urdu (native, not translation) with auto-detection and AI answer grounding with source citations
+| Component | Technology |
+|-----------|------------|
+| **API** | Python 3.11+, FastAPI 0.115, SQLAlchemy 2.0, pgvector |
+| **Dashboard** | React 18, Vite 5, TypeScript 5, Tailwind 3 |
+| **Widget** | Vanilla TypeScript, Vite 5 → Cloudflare Workers |
+| **Database** | Neon Postgres + pgvector (HNSW index) |
+| **Queue** | arq + Upstash Redis |
+| **Email** | Resend |
+| **Storage** | Cloudflare R2 |
+| **LLM (Paid)** | OpenAI GPT-4o-mini |
+| **LLM (Free)** | Groq Llama-3.1 |
+| **Embeddings** | sentence-transformers/all-MiniLM-L6-v2 (CPU, self-hosted) |
+| **Auth** | fastapi-users (email/password, OAuth, magic link, 2FA) |
+| **Billing** | Polar.sh (global) + XPay by PostEx (PKR) |
+| **Analytics** | PostHog (self-hosted on Neon) |
+| **Observability** | Sentry + Logfire |
 
-## Tech stack
+## Quick Start
 
-FastAPI (Python 3.11+) · React 18 + Vite 5 + TypeScript 5 + Tailwind 3 · Neon Postgres + pgvector (HNSW) · Google Cloud Run / Cloudflare Pages / Cloudflare Workers
+### Prerequisites
 
-## Quick start
+- Python 3.11+
+- Node.js 20+
+- Git
 
-1. Clone: `git clone <repo-url> && cd <repo>`
-2. Create the venv in `brainly-api/`: `python -m venv .venv` (or `uv venv`)
-3. Activate it: `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`)
-4. Install: `pip install -r brainly-api/requirements.txt` (or `uv pip install -r brainly-api/requirements.txt`)
-5. Fill `.env` (it already lists every name) using `docs/ENV_GUIDE.md`
-6. Run: `cd brainly-api && ../.venv/bin/uvicorn app.main:app --reload`, then open `http://localhost:8000/healthz`
+### Backend (brainly-api)
 
-## Tests
+```bash
+# 1. Create virtual environment in brainly-api/.venv
+cd brainly-api
+python -m venv .venv
 
-- Fast tests: `brainly-api/.venv/bin/python -m pytest`
-- Live checks (needs real keys): `brainly-api/.venv/bin/python -m pytest -m live`
+# 2. Activate and install dependencies
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
 
-## Project structure
+# 3. Copy .env and fill in required values (see docs/ENV_GUIDE.md)
+cp .env.example .env  # or use the existing .env with empty values
+# Edit .env with your keys
+
+# 4. Run database migrations (requires DATABASE_URL)
+.venv/bin/python -m alembic upgrade head
+
+# 5. Start development server
+.venv/bin/uvicorn app.main:app --reload
+```
+
+API will be at `http://localhost:8000` with docs at `http://localhost:8000/docs`.
+
+### Frontend (brainly-dashboard)
+
+```bash
+cd brainly-dashboard
+npm create vite@latest . -- --template react-ts
+npm install
+npm run dev
+```
+
+### Widget (brainly-widget)
+
+```bash
+cd brainly-widget
+npm create vite@latest . -- --template vanilla-ts
+npm install
+npm run dev
+```
+
+## Testing
+
+```bash
+# Fast tests (no external services)
+cd brainly-api
+.venv/bin/python -m pytest
+
+# Live tests (require real API keys in .env)
+.venv/bin/python -m pytest -m live
+
+# Lint and format
+.venv/bin/ruff check .
+.venv/bin/ruff format .
+```
+
+## Project Structure
 
 ```
-brainly-api/          # FastAPI service (requirements.txt → venv)
-brainly-dashboard/    # React + Vite + TypeScript dashboard
-brainly-widget/       # Vanilla TS + Vite widget → Cloudflare Workers
-docs/                 # PRD, TECH_DESIGN, DESIGN, TASKS, STATUS, ENV_GUIDE
-design/               # Widget and dashboard mockups
-.opencode/skills/     # Agent skills
+brainly-api/           # FastAPI backend
+├── app/
+│   ├── main.py        # FastAPI app factory
+│   ├── core/          # Config, security, database, RLS
+│   ├── api/v1/        # API routes
+│   ├── models/        # SQLAlchemy models
+│   ├── schemas/       # Pydantic schemas
+│   ├── services/      # Business logic
+│   ├── workers/       # arq background jobs
+│   └── utils/         # Utilities
+├── migrations/        # Alembic migrations
+├── tests/             # Unit, integration, live tests
+├── scripts/           # Utility scripts
+├── requirements.txt   # Production dependencies
+├── requirements-dev.txt # Dev dependencies
+└── .env              # Environment variables (gitignored)
+
+brainly-dashboard/     # React dashboard (to be scaffolded)
+brainly-widget/        # Vanilla TS widget (to be scaffolded)
 ```
 
-## Docs
+## Environment Variables
 
-`docs/PRD.md` (what) · `docs/TECH_DESIGN.md` (how) · `docs/DESIGN.md` (look) · `docs/TASKS.md` (plan) · `docs/STATUS.md` (progress)
+See `brainly-api/docs/ENV_GUIDE.md` for complete documentation on every variable.
+
+**Never commit real secrets.** The `.env` file is gitignored.
+
+## Documentation
+
+- `docs/PRD.md` — Product Requirements
+- `docs/TECH_DESIGN.md` — Technical Design
+- `docs/DESIGN.md` — Design System
+- `docs/TASKS.md` — Task Board
+- `docs/STATUS.md` — Project Status
+- `brainly-api/docs/ENV_GUIDE.md` — Environment Variables Guide
+
+## Deployment
+
+| Component | Target | Pipeline |
+|-----------|--------|----------|
+| API | Google Cloud Run | GitHub Actions |
+| Dashboard | Cloudflare Pages | GitHub Actions |
+| Widget | Cloudflare Workers | GitHub Actions |
+| Migrations | Neon (init container) | Cloud Run deploy |
 
 ## License
 
-MIT
+Proprietary — Brainly Team

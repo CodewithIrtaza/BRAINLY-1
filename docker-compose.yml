@@ -1,0 +1,85 @@
+# Brainly Local Development Stack
+# Starts: API, Postgres (with pgvector), Redis, arq Worker
+# Requires: Docker, Docker Compose v2
+
+services:
+  # PostgreSQL with pgvector (for local dev only - production uses Neon)
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: brainly-postgres
+    environment:
+      POSTGRES_DB: brainly
+      POSTGRES_USER: brainly
+      POSTGRES_PASSWORD: brainly
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brainly -d brainly"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis (for local dev only - production uses Upstash)
+  redis:
+    image: redis:7-alpine
+    container_name: brainly-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI API
+  api:
+    build:
+      context: ./brainly-api
+      dockerfile: Dockerfile
+    container_name: brainly-api
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://brainly:brainly@postgres:5432/brainly
+      - DATABASE_URL_DIRECT=postgresql://brainly:brainly@postgres:5432/brainly
+      - REDIS_URL=redis://redis:6379
+      - APP_BASE_URL=http://localhost:8000
+      - DASHBOARD_URL=http://localhost:5173
+      - FRONTEND_URL=http://localhost:5174
+      # Add other env vars from .env as needed
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./brainly-api:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # arq Worker
+  worker:
+    build:
+      context: ./brainly-api
+      dockerfile: Dockerfile
+    container_name: brainly-worker
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://brainly:brainly@postgres:5432/brainly
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./brainly-api:/app
+    command: python -m app.workers.arq_worker
+
+volumes:
+  postgres_data:
+  redis_data:
