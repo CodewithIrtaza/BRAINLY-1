@@ -1,7 +1,7 @@
 """Configuration settings for Brainly API."""
 
 from functools import lru_cache
-from typing import Optional
+
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,13 +18,15 @@ class Settings(BaseSettings):
 
     # Environment
     ENVIRONMENT: str = Field(default="development", description="development|staging|production")
-    APP_BASE_URL: str = Field(default="", description="Public API URL (e.g., https://api.brainly.dev)")
+    APP_BASE_URL: str = Field(default="", description="Public API URL")
     DASHBOARD_URL: str = Field(default="", description="Public dashboard URL")
     FRONTEND_URL: str = Field(default="", description="Widget origin for CORS")
 
     # Database
-    DATABASE_URL: str = Field(default="", description="Neon Postgres connection string (pooled)")
-    DATABASE_URL_DIRECT: str = Field(default="", description="Neon direct connection (for pg_cron, bulk)")
+    DATABASE_URL: str = Field(default="", description="Neon Postgres connection (pooled)")
+    DATABASE_URL_DIRECT: str = Field(
+        default="", description="Neon direct connection (pg_cron, bulk)"
+    )
 
     # Redis
     REDIS_URL: str = Field(default="", description="Upstash Redis connection string")
@@ -32,6 +34,8 @@ class Settings(BaseSettings):
     # LLM Providers
     OPENAI_API_KEY: str = Field(default="", description="OpenAI secret key")
     GROQ_API_KEY: str = Field(default="", description="Groq secret key")
+    NVIDIA_API_KEY: str = Field(default="", description="NVIDIA NIM secret key")
+    NVIDIA_BASE_URL: str = Field(default="", description="NVIDIA NIM endpoint base URL")
 
     # Email
     RESEND_API_KEY: str = Field(default="", description="Resend API key")
@@ -54,7 +58,9 @@ class Settings(BaseSettings):
     # WhatsApp
     WHATSAPP_APP_ID: str = Field(default="", description="Meta App ID")
     WHATSAPP_APP_SECRET: str = Field(default="", description="Meta App Secret")
-    WHATSAPP_WEBHOOK_VERIFY_TOKEN: str = Field(default="", description="Random string for webhook verify")
+    WHATSAPP_WEBHOOK_VERIFY_TOKEN: str = Field(
+        default="", description="Random string for webhook verify"
+    )
 
     # Analytics
     POSTHOG_API_KEY: str = Field(default="", description="PostHog project API key")
@@ -68,10 +74,12 @@ class Settings(BaseSettings):
     JWT_SECRET: str = Field(default="", description="HS256 secret for access tokens")
     JWT_REFRESH_SECRET: str = Field(default="", description="HS256 secret for refresh tokens")
     WIDGET_TOKEN_SECRET: str = Field(default="", description="HMAC key for widget tokens")
-    ENCRYPTION_KEY: str = Field(default="", description="Fernet key for encrypting WA tokens")
+    ENCRYPTION_KEY: str = Field(default="", description="Fernet key for WA tokens")
 
     # Embeddings
-    EMBEDDING_MODEL: str = Field(default="sentence-transformers/all-MiniLM-L6-v2", description="Embedding model name")
+    EMBEDDING_MODEL: str = Field(
+        default="sentence-transformers/all-MiniLM-L6-v2", description="Embedding model name"
+    )
     EMBEDDING_DIM: int = Field(default=384, description="Embedding dimension")
 
     # App
@@ -96,7 +104,7 @@ class Settings(BaseSettings):
             )
         return value
 
-    def get_optional(self, key: str) -> Optional[str]:
+    def get_optional(self, key: str) -> str | None:
         """Get an optional setting, returning None if empty."""
         value = getattr(self, key, "")
         return value if value else None

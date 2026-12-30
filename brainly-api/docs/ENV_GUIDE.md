@@ -10,28 +10,28 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `ENVIRONMENT`
 - **What:** Deployment environment: `development`, `staging`, or `production`.
-- **Where:** Set in your hosting platform (Cloud Run, Cloudflare Workers, etc.).
+- **Where:** Set in your hosting platform ([Cloud Run](https://console.cloud.google.com/run), [Cloudflare Workers](https://dash.cloudflare.com/), etc.).
 - **Dev vs Prod:** `development` locally; `production` in Cloud Run.
 - **First Task:** Run dev server.
 - **Free Tier:** N/A.
 
 ### `APP_BASE_URL`
 - **What:** Public API URL (e.g., `https://api.brainly.dev`).
-- **Where:** Cloud Run → Service URL (after first deploy). For local dev, use `http://localhost:8000`.
+- **Where:** [Cloud Run](https://console.cloud.google.com/run) → Service URL (after first deploy). For local dev, use `http://localhost:8000`.
 - **Dev vs Prod:** Localhost for dev; Cloud Run URL for prod.
 - **First Task:** Magic links, webhooks, widget config.
 - **Free Tier:** N/A.
 
 ### `DASHBOARD_URL`
 - **What:** Public dashboard URL (e.g., `https://app.brainly.dev`).
-- **Where:** Cloudflare Pages → Custom Domain.
+- **Where:** [Cloudflare Pages](https://dash.cloudflare.com/) → Custom Domain.
 - **Dev vs Prod:** `http://localhost:5173` for dev; custom domain for prod.
 - **First Task:** Email links, OAuth redirects.
 - **Free Tier:** N/A.
 
 ### `FRONTEND_URL`
 - **What:** Widget origin for CORS (e.g., `https://widget.brainly.dev`).
-- **Where:** Cloudflare Workers → Custom Domain.
+- **Where:** [Cloudflare Workers](https://dash.cloudflare.com/) → Custom Domain.
 - **Dev vs Prod:** Localhost for dev; custom domain for prod.
 - **First Task:** Widget iframe, CSP.
 - **Free Tier:** N/A.
@@ -42,7 +42,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `DATABASE_URL`
 - **What:** Neon Postgres pooled connection string.
-- **Where:** Neon Console → Project → Connection Details → **Pooled connection** (port 5432, pgbouncer).
+- **Where:** [Neon Console](https://console.neon.tech) → Project → Connection Details → **Pooled connection** (port 5432, pgbouncer).
 - **Format:** `postgresql://user:pass@ep-xxx.region.aws.neon.tech/dbname?sslmode=require`
 - **Dev vs Prod:** Separate Neon projects (`brainly-dev` vs `brainly-prod`).
 - **First Task:** Run migrations, start API.
@@ -50,7 +50,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `DATABASE_URL_DIRECT`
 - **What:** Neon direct connection string (bypasses pgbouncer).
-- **Where:** Neon Console → Project → Connection Details → **Direct connection** (port 5433).
+- **Where:** [Neon Console](https://console.neon.tech) → Project → Connection Details → **Direct connection** (port 5433).
 - **Format:** `postgresql://user:pass@ep-xxx.region.aws.neon.tech/dbname?sslmode=require`
 - **Dev vs Prod:** Separate per project.
 - **First Task:** pg_cron jobs, seeding, bulk operations.
@@ -62,7 +62,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `REDIS_URL`
 - **What:** Upstash Redis connection string.
-- **Where:** Upstash Console → Database → Details → **Redis URL**.
+- **Where:** [Upstash Console](https://console.upstash.com) → Database → Details → **Redis URL**.
 - **Format:** `rediss://:password@host:port` (TLS) or `redis://:password@host:port`
 - **Dev vs Prod:** Separate Upstash databases per environment.
 - **First Task:** Start arq worker, rate limiting.
@@ -84,9 +84,37 @@ This document explains every environment variable used by Brainly API, where to 
 - **What:** Groq secret API key.
 - **Where:** Groq Console → [API Keys](https://console.groq.com/keys) → "Create API Key".
 - **Dev vs Prod:** Same key works for both.
-- **First Task:** Primary LLM for Free tier, fallback for Paid tier.
+- **First Task:** Primary LLM for Free tier, fallback for Starter/Growth tier.
 - **Free Tier:** 10 req/min, 100 req/day (cutting Dec 14, 2026).
-- **Note:** Monitor usage; will deprecate after cutoff. Plan for OpenAI-only free tier.
+- **Note:** Monitor usage; will deprecate after cutoff.
+
+### `NVIDIA_API_KEY`
+- **What:** NVIDIA NIM secret API key.
+- **Where:** [NVIDIA Build](https://build.nvidia.com) → API Keys → "Create API Key".
+- **Dev vs Prod:** Same key works for both.
+- **First Task:** Primary LLM for Starter tier ($29/mo); added to config in T01.
+- **Free Tier:** Covered by $29/mo plan.
+
+### `NVIDIA_BASE_URL`
+- **What:** NVIDIA NIM endpoint base URL.
+- **Where:** [NVIDIA Build](https://build.nvidia.com) → NIM model endpoint details.
+- **Dev vs Prod:** Same base URL for both.
+- **First Task:** Primary LLM for Starter tier ($29/mo); added to config in T01.
+- **Free Tier:** Covered by $29/mo plan.
+
+### `NVIDIA_API_KEY`
+- **What:** NVIDIA NIM secret API key.
+- **Where:** [NVIDIA Build](https://build.nvidia.com) → API Keys → "Create API Key".
+- **Dev vs Prod:** Same key works for both.
+- **First Task:** Primary LLM for Starter tier ($29/mo).
+- **Free Tier:** Covered by $29/mo plan.
+
+### `NVIDIA_BASE_URL`
+- **What:** NVIDIA NIM endpoint base URL.
+- **Where:** [NVIDIA Build](https://build.nvidia.com) → NIM model endpoint details.
+- **Dev vs Prod:** Same base URL for both.
+- **First Task:** Primary LLM for Starter tier ($29/mo).
+- **Free Tier:** Covered by $29/mo plan.
 
 ---
 
@@ -113,21 +141,21 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `R2_ACCOUNT_ID`
 - **What:** Cloudflare Account ID.
-- **Where:** Cloudflare Dashboard → Right sidebar → "Account ID".
+- **Where:** [Cloudflare Dashboard](https://dash.cloudflare.com) → Right sidebar → "Account ID".
 - **Dev vs Prod:** Same account, different buckets.
 - **First Task:** File uploads, knowledge ingestion.
 - **Free Tier:** N/A (account level).
 
 ### `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`
 - **What:** R2 API token credentials (S3-compatible).
-- **Where:** Cloudflare Dashboard → R2 → Manage R2 API Tokens → "Create API Token" → Permissions: "Object Read & Write".
+- **Where:** [Cloudflare Dashboard](https://dash.cloudflare.com) → R2 → Manage R2 API Tokens → "Create API Token" → Permissions: "Object Read & Write".
 - **Dev vs Prod:** Create separate tokens per environment (recommended).
 - **First Task:** File uploads, knowledge ingestion.
 - **Free Tier:** 10 GB/month free, zero egress fees.
 
 ### `R2_BUCKET_NAME`
 - **What:** R2 bucket name for uploads.
-- **Where:** Cloudflare Dashboard → R2 → Create bucket (e.g., `brainly-uploads-dev`, `brainly-uploads-prod`).
+- **Where:** [Cloudflare Dashboard](https://dash.cloudflare.com) → R2 → Create bucket (e.g., `brainly-uploads-dev`, `brainly-uploads-prod`).
 - **Dev vs Prod:** Separate buckets per environment.
 - **First Task:** Knowledge ingestion, file storage.
 - **Free Tier:** Included in 10 GB/mo free.
@@ -157,7 +185,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `XPAY_API_KEY`
 - **What:** XPay merchant API key.
-- **Where:** XPay Merchant Dashboard → API Settings.
+- **Where:** [XPay Merchant Dashboard](https://xpay.postex.com) → API Settings.
 - **Dev vs Prod:** Separate merchant accounts (sandbox vs live).
 - **First Task:** Local PKR billing (JazzCash, Easypaisa, Raast, Cards).
 - **Free Tier:** No free tier. ~2-3% per transaction.
@@ -165,7 +193,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `XPAY_WEBHOOK_SECRET`
 - **What:** XPay webhook secret for verification.
-- **Where:** XPay Merchant Dashboard → Webhook Settings.
+- **Where:** [XPay Merchant Dashboard](https://xpay.postex.com) → Webhook Settings.
 - **Dev vs Prod:** Separate per environment.
 - **First Task:** Webhook verification.
 - **Free Tier:** Included.
@@ -184,7 +212,7 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
 - **What:** Random string you choose for webhook verification.
-- **Where:** Set in Meta Webhook configuration (any random string, e.g., `openssl rand -hex 16`).
+- **Where:** [Meta Developer Console](https://developers.facebook.com/apps/) → Webhook configuration (any random string, e.g., `openssl rand -hex 16`).
 - **Dev vs Prod:** Different tokens per environment.
 - **First Task:** WhatsApp webhook setup.
 - **Free Tier:** N/A.
@@ -213,14 +241,14 @@ This document explains every environment variable used by Brainly API, where to 
 
 ### `SENTRY_DSN`
 - **What:** Sentry DSN for error tracking.
-- **Where:** Sentry → Project → Settings → Client Keys (DSN) → copy "Public DSN".
+- **Where:** [Sentry](https://sentry.io) → Project → Settings → Client Keys (DSN) → copy "Public DSN".
 - **Dev vs Prod:** Separate Sentry projects per environment.
 - **First Task:** Error tracking.
 - **Free Tier:** 5,000 errors/month, 10,000 traces/month free.
 
 ### `LOGFIRE_TOKEN`
 - **What:** Logfire write token for traces/metrics.
-- **Where:** Logfire → Project → Settings → "Write Token".
+- **Where:** [Logfire](https://logfire.pydantic.dev) → Project → Settings → "Write Token".
 - **Dev vs Prod:** Separate Logfire projects per environment.
 - **First Task:** Traces, metrics.
 - **Free Tier:** Included in Sentry free tier (Logfire is part of Sentry now).
@@ -301,6 +329,8 @@ Copy this checklist to track your setup progress:
 - [ ] `REDIS_URL` — Upstash Redis URL
 - [ ] `OPENAI_API_KEY` — OpenAI API key
 - [ ] `GROQ_API_KEY` — Groq API key
+- [ ] `NVIDIA_API_KEY` — NVIDIA NIM API key
+- [ ] `NVIDIA_BASE_URL` — NVIDIA NIM base URL
 - [ ] `RESEND_API_KEY` — Resend API key
 - [ ] `RESEND_DOMAIN` — Verified sending domain
 - [ ] `R2_ACCOUNT_ID` — Cloudflare Account ID
@@ -334,7 +364,7 @@ Copy this checklist to track your setup progress:
 2. **Database:** `DATABASE_URL`, `DATABASE_URL_DIRECT` (create Neon project first)
 3. **Redis:** `REDIS_URL` (create Upstash database)
 4. **Secrets:** Generate all `*_SECRET` and `*_KEY` values with `openssl rand -hex 32`
-5. **LLM:** `OPENAI_API_KEY`, `GROQ_API_KEY`
+5. **LLM:** `OPENAI_API_KEY`, `GROQ_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`
 6. **Email:** `RESEND_API_KEY`, `RESEND_DOMAIN` (verify DNS)
 7. **Storage:** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
 8. **Analytics/Observability:** `POSTHOG_*`, `SENTRY_DSN`, `LOGFIRE_TOKEN`

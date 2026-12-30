@@ -1,12 +1,18 @@
 """Database connection and session management."""
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
-
 
 _engine: AsyncEngine | None = None
 _async_session_factory: async_sessionmaker | None = None
@@ -63,6 +69,20 @@ async def get_session_context() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
+
+
+async def db_health() -> str:
+    """Return "connected" if SELECT 1 succeeds against the DB, else "disconnected".
+
+    Every failure path (missing DATABASE_URL, connection refused, query error)
+    is caught and reported as "disconnected" — this endpoint never 500s.
+    """
+    try:
+        async with get_session_context() as session:
+            await session.execute(text("SELECT 1"))
+        return "connected"
+    except Exception:
+        return "disconnected"
 
 
 async def dispose_engine() -> None:

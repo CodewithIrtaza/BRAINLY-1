@@ -1,59 +1,87 @@
-# Project Status — Brainly
+# Project Status - Brainly
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-30_
 
 ## Task Board (from docs/TASKS.md)
 
 | Task ID | Title | Status | Assignee | Started | Done |
 |---------|-------|--------|----------|---------|------|
-| — | (no tasks defined yet) | — | — | — | — |
+| T01 | Database foundation & real health check | done | AI agent | 2026-12-30 | 2026-12-30 |
+| T02 | Auth register/login/verify with JWT + org creation | todo | � | � | � |
+| T03 | Core E2E: knowledge source + playground answer with citations (S04) | todo | � | � | � |
+| T04 | Tenant isolation middleware + RLS enforcement | todo | � | � | � |
+| T05 | Owner-isolation test suite for all org-scoped tables | todo | � | � | � |
+| T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | todo | � | � | � |
+| T07 | Neon pause risk: pg_cron heartbeat job | todo | � | � | � |
+| T08 | Urdu/Roman Urdu detection accuracy benchmark | todo | � | � | � |
+| T09 | WhatsApp templates client + fake (submit-ready) | todo | � | � | � |
+| T10 | Usage limits & quotas (credit tracking) | todo | � | � | � |
+| T11 | Billing checkout: Polar fake first (global) | todo | � | � | � |
+| T12 | XPay PKR checkout + webhooks | todo | � | � | � |
+| T13 | Billing portal + usage dashboard screen (S12) | todo | � | � | � |
+| T14 | WhatsApp connect + channel status endpoints | todo | � | � | � |
+| T15 | FAQ approve/append + answer flagging | todo | � | � | � |
+| T16 | Knowledge types TXT/product_catalog + actions CRUD + sheets/airtable | todo | � | � | � |
+| T17 | Conversations summary + audit log + API keys | todo | � | � | � |
+| T18 | Widget token lookup implemented + S05 install screen | todo | � | � | � |
+| T19 | S01 signup + S02 login screens + auth UX fixes | todo | � | � | � |
+| T20 | S06 overview + S08 leads + S13 settings screens | todo | � | � | � |
+| T21 | S14 widget chat + S15 widget actions screens | todo | � | � | � |
+| T22 | S07 conversations screen | todo | � | � | � |
+| T23 | S09 knowledge + S10 gaps screens | todo | � | � | � |
+| T24 | S11 integrations screen | todo | � | � | � |
+| T25 | M49 conversation intelligence (auto-tag, sentiment, gaps, intent) | todo | � | � | � |
+| T26 | Live checks for all services | todo | � | � | � |
+| T27 | Deploy pipeline (Cloud Run + Pages + Workers) | todo | � | � | � |
+| T28 | Phase 2 backlog: Should features with contract endpoints | todo | � | � | � |
 
 ## Environment Health
 
 | Service | Purpose | Status | Last Check | Notes |
 |---------|---------|--------|------------|-------|
-| Neon Postgres + pgvector | Primary DB, vector search | not needed yet | — | Free tier: 1 GB, 100 CU-hrs/mo |
-| Google Cloud Run | API hosting (FastAPI containers) | not needed yet | — | Always-free: 2M req/mo |
-| Cloudflare Pages | Dashboard hosting (React/Vite) | not needed yet | — | Unlimited sites, 500 builds/mo |
-| Cloudflare Workers | Widget hosting (Vanilla TS) | not needed yet | — | 100K req/day free |
-| Cloudflare R2 | File storage (PDFs, uploads) | not needed yet | — | 10 GB/mo free, zero egress |
-| Upstash Redis | Task queue (arq) + cache + rate limit | not needed yet | — | 10K req/day, 256 MB free |
-| OpenAI GPT-4o-mini | Primary LLM (Paid tiers) | not needed yet | — | $5 trial credit |
-| Groq Llama-3.1 | Primary LLM (Free tier), fallback | not needed yet | — | 10 req/min, 100 req/day (cutting Dec 14, 2026) |
-| sentence-transformers (local) | Embeddings (CPU, self-hosted) | not needed yet | — | Runs in API container, $0 |
-| Meta WhatsApp Cloud API | WhatsApp channel | not needed yet | — | 1K free service convos/mo/number |
-| Resend | Transactional email | not needed yet | — | 3K/mo free |
-| Polar.sh | Global billing (MoR) | not needed yet | — | 5% + $0.50/txn, no monthly fee |
-| XPay by PostEx | Local PKR billing | not needed yet | — | ~2-3%, no free tier, needs NTN |
-| PostHog (self-hosted on Neon) | Product analytics + feature flags | not needed yet | — | Unlimited on Neon |
-| Sentry + Logfire | Error tracking + performance monitoring | not needed yet | — | 5K errors, 10K traces/mo free |
-| pg_cron (on Neon) | Scheduled jobs (sync, retrain, digests) | not needed yet | — | Runs on Neon compute |
+| sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2026-12-24 | Embed "test" ? 384-dim vector; no key needed |
+| Neon Postgres + pgvector | Primary DB, vector search | waiting for key | 2026-12-24 | DATABASE_URL empty |
+| OpenAI GPT-4o-mini | Primary LLM (Growth tier) | waiting for key | 2026-12-24 | OPENAI_API_KEY empty |
+| Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | waiting for key | 2026-12-24 | GROQ_API_KEY empty |
+| NVIDIA NIM | Primary LLM (Starter tier \/mo) | � | � | NVIDIA_API_KEY empty |
+| Meta WhatsApp Cloud API | WhatsApp channel | waiting for key | 2026-12-24 | WHATSAPP_APP_ID/SECRET empty |
+| Resend | Transactional email | waiting for key | 2026-12-24 | RESEND_API_KEY empty |
+| Cloudflare R2 | File storage (PDFs, uploads) | waiting for key | 2026-12-24 | R2_* empty |
+| Upstash Redis | Task queue (arq) + cache + rate limit | waiting for key | 2026-12-24 | REDIS_URL empty |
+| Polar.sh | Global billing (MoR) | waiting for key | 2026-12-24 | POLAR_ACCESS_TOKEN empty |
+| XPay by PostEx | Local PKR billing | waiting for key | 2026-12-24 | XPAY_API_KEY empty |
+| PostHog (self-hosted on Neon) | Product analytics + feature flags | waiting for key | 2026-12-24 | POSTHOG_API_KEY/HOST empty |
+| Sentry + Logfire | Error tracking + performance monitoring | waiting for key | 2026-12-24 | SENTRY_DSN empty |
+| Google Cloud Run | API hosting (FastAPI containers) | not needed yet | � | Always-free: 2M req/mo |
+| Cloudflare Pages | Dashboard hosting (React/Vite) | not needed yet | � | Unlimited sites, 500 builds/mo |
+| Cloudflare Workers | Widget hosting (Vanilla TS) | not needed yet | � | 100K req/day free |
+| pg_cron (on Neon) | Scheduled jobs (sync, retrain, digests) | not needed yet | � | Runs on Neon compute |
 
 ## Active Blockers
 
 | Blocker | Since | Impact | Workaround |
 |---------|-------|--------|------------|
-| (none) | — | — | — |
+| (none) | � | � | � |
 
-## Key Metrics (Target → Current)
+## Key Metrics (Target ? Current)
 
 | Metric | Target (90 days) | Current | Source |
 |--------|------------------|---------|--------|
-| Activation Rate | ≥ 40% | — | `widget_installed = true` + `knowledge_sources ≥ 1` |
-| Weekly Retention | ≥ 60% | — | Org has ≥ 1 conversation/week |
-| Resolution Rate | ≥ 50% | — | `escalated = false` + `user_feedback ≠ negative` |
-| Lead Capture Rate | ≥ 20% | — | `lead_captured = true` |
-| Time to Value | ≤ 10 min | — | Onboarding funnel timestamps |
-| COGS per Org | ≤ $2/mo | — | Actual infra bills / active orgs |
-| Paying Orgs | ≥ 10 | — | Polar/XPay webhooks |
-| NPS | ≥ 40 | — | In-app microsurvey Day 30/60/90 |
+| Activation Rate | = 40% | � | `widget_installed = true` + `knowledge_sources = 1` |
+| Weekly Retention | = 60% | � | Org has = 1 conversation/week |
+| Resolution Rate | = 50% | � | `escalated = false` + `user_feedback ? negative` |
+| Lead Capture Rate | = 20% | � | `lead_captured = true` |
+| Time to Value | = 10 min | � | Onboarding funnel timestamps |
+| COGS per Org | = $2/mo | � | Actual infra bills / active orgs |
+| Paying Orgs | = 10 | � | Polar/XPay webhooks |
+| NPS | = 40 | � | In-app microsurvey Day 30/60/90 |
 
 ## Version & Deploy Info
 
 | Item | Value |
 |------|-------|
-| API Version | 1.0.0 (not deployed) |
-| Dashboard Version | 1.0.0 (not deployed) |
+| API Version | 1.0.0 (local dev running) |
+| Dashboard Version | 1.0.0 (local dev running) |
 | Widget Version | 1.0.0 (not deployed) |
-| Last Deploy | — |
-| Deploy Commit | — |
+| Last Deploy | � |
+| Deploy Commit | � |

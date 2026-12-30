@@ -1,13 +1,29 @@
 """Brainly API - FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.routes import (
+    actions,
+    admin,
+    analytics,
+    auth,
+    billing,
+    brand,
+    conversations,
+    exports,
+    knowledge,
+    leads,
+    org,
+    playground,
+    webhooks,
+    widget,
+)
 from app.core.config import settings
-from app.core.database import dispose_engine
+from app.core.database import db_health, dispose_engine
 from app.core.rls import RLSMiddleware
-from app.api.v1.routes import auth, org, knowledge, widget, conversations, leads, actions, analytics, billing, playground, brand, exports, webhooks, admin
 
 
 @asynccontextmanager
@@ -28,9 +44,11 @@ def create_app() -> FastAPI:
     )
 
     # CORS
+    origins = [settings.FRONTEND_URL, settings.DASHBOARD_URL]
+    origins = [o for o in origins if o] or ["*"]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.FRONTEND_URL, settings.DASHBOARD_URL] if settings.FRONTEND_URL and settings.DASHBOARD_URL else ["*"],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -46,7 +64,8 @@ def create_app() -> FastAPI:
 
     @app.get("/healthz")
     async def healthz():
-        return {"status": "ok", "version": "1.0.0", "db": "connected"}
+        db = await db_health()
+        return {"status": "ok", "version": "1.0.0", "db": db}
 
     # API routes
     app.include_router(auth.router, prefix="/auth", tags=["auth"])
