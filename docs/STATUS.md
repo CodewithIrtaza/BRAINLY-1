@@ -7,7 +7,7 @@ _Last updated: 2026-12-30_
 | Task ID | Title | Status | Assignee | Started | Done |
 |---------|-------|--------|----------|---------|------|
 | T01 | Database foundation & real health check | done | AI agent | 2026-12-30 | 2026-12-30 |
-| T02 | Auth register/login/verify with JWT + org creation | todo | � | � | � |
+| T02 | Auth register/login/verify with JWT + org creation | done | AI agent | 2026-12-31 | 2026-12-31 |
 | T03 | Core E2E: knowledge source + playground answer with citations (S04) | todo | � | � | � |
 | T04 | Tenant isolation middleware + RLS enforcement | todo | � | � | � |
 | T05 | Owner-isolation test suite for all org-scoped tables | todo | � | � | � |
@@ -39,7 +39,7 @@ _Last updated: 2026-12-30_
 
 | Service | Purpose | Status | Last Check | Notes |
 |---------|---------|--------|------------|-------|
-| sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2026-12-24 | Embed "test" ? 384-dim vector; no key needed |
+| sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2026-12-31 | Embed "test" ? 384-dim vector; no key needed |
 | Neon Postgres + pgvector | Primary DB, vector search | waiting for key | 2026-12-24 | DATABASE_URL empty |
 | OpenAI GPT-4o-mini | Primary LLM (Growth tier) | waiting for key | 2026-12-24 | OPENAI_API_KEY empty |
 | Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | waiting for key | 2026-12-24 | GROQ_API_KEY empty |

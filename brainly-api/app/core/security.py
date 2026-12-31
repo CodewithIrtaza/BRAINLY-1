@@ -3,8 +3,7 @@
 import hashlib
 import hmac
 import secrets
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
@@ -14,7 +13,6 @@ from passlib.context import CryptContext
 from pydantic import BaseModel
 
 from app.core.config import settings
-
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -38,6 +36,7 @@ REFRESH_TOKEN_EXPIRE_DAYS = 30
 
 class TokenData(BaseModel):
     """Decoded JWT token data."""
+
     sub: str  # user_id
     org_id: str
     type: str  # "access" | "refresh"
@@ -46,7 +45,7 @@ class TokenData(BaseModel):
 
 def create_access_token(user_id: UUID, org_id: UUID) -> str:
     """Create a short-lived access token."""
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode = {
         "sub": str(user_id),
         "org_id": str(org_id),
@@ -58,7 +57,7 @@ def create_access_token(user_id: UUID, org_id: UUID) -> str:
 
 def create_refresh_token(user_id: UUID, org_id: UUID) -> str:
     """Create a long-lived refresh token."""
-    expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    expire = datetime.now(UTC) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode = {
         "sub": str(user_id),
         "org_id": str(org_id),
@@ -69,8 +68,13 @@ def create_refresh_token(user_id: UUID, org_id: UUID) -> str:
 
 
 def decode_token(token: str, token_type: str = "access") -> TokenData:
-    """Decode and validate a JWT token."""
-    secret = settings.get_required("JWT_SECRET" if token_type == "access" else "JWT_REFRESH_SECRET")
+    """Decode and validate a JWT token.
+
+    ``access`` and ``email_verification`` tokens are signed with ``JWT_SECRET``;
+    ``refresh`` tokens are signed with ``JWT_REFRESH_SECRET``.
+    """
+    secret_key = "JWT_REFRESH_SECRET" if token_type == "refresh" else "JWT_SECRET"
+    secret = settings.get_required(secret_key)
     try:
         payload = jwt.decode(token, secret, algorithms=[ALGORITHM])
         if payload.get("type") != token_type:
@@ -89,7 +93,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 async def get_current_user_id(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> UUID:
     """Extract user_id from access token."""
     if not credentials:
@@ -103,7 +107,7 @@ async def get_current_user_id(
 
 
 async def get_current_org_id(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> UUID:
     """Extract org_id from access token."""
     if not credentials:
@@ -122,7 +126,7 @@ WIDGET_TOKEN_PREFIX = "wgt_"
 
 def generate_widget_token(org_id: UUID, name: str = "production") -> tuple[str, str]:
     """Generate a widget token and its hash for storage.
-    
+
     Returns:
         (widget_token, token_hash)
     """
@@ -171,7 +175,7 @@ SERVICE_JWT_EXPIRE_MINUTES = 10
 
 def create_service_token(org_id: UUID) -> str:
     """Create a service-to-service JWT for internal workers."""
-    expire = datetime.now(timezone.utc) + timedelta(minutes=SERVICE_JWT_EXPIRE_MINUTES)
+    expire = datetime.now(UTC) + timedelta(minutes=SERVICE_JWT_EXPIRE_MINUTES)
     to_encode = {
         "sub": SERVICE_JWT_SUB,
         "org_id": str(org_id),
