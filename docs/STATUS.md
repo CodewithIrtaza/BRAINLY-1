@@ -1,14 +1,12 @@
 # Project Status - Brainly
 
-_Last updated: 2026-12-30_
+_Last updated: 2026-12-31_
 
 ## Task Board (from docs/TASKS.md)
 
 | Task ID | Title | Status | Assignee | Started | Done |
 |---------|-------|--------|----------|---------|------|
-| T01 | Database foundation & real health check | done | AI agent | 2026-12-30 | 2026-12-30 |
-| T02 | Auth register/login/verify with JWT + org creation | done | AI agent | 2026-12-31 | 2026-12-31 |
-| T03 | Core E2E: knowledge source + playground answer with citations (S04) | todo | � | � | � |
+| T01–T03 | DB foundation /auth / core E2E knowledge + playground (S04) | done | AI agent | 2026-12-30 | 2026-12-31 |
 | T04 | Tenant isolation middleware + RLS enforcement | todo | � | � | � |
 | T05 | Owner-isolation test suite for all org-scoped tables | todo | � | � | � |
 | T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | todo | � | � | � |
@@ -62,6 +60,24 @@ _Last updated: 2026-12-30_
 | Blocker | Since | Impact | Workaround |
 |---------|-------|--------|------------|
 | (none) | � | � | � |
+
+## Decisions (with reasons)
+
+| Decision | Reason |
+|----------|--------|
+| T02 auth uses stateless email-verification JWT (no new DB column) + refresh token as HttpOnly cookie AND in body | Keeps register/login/verify on existing `users`/`organizations` tables (T01); body+cookie is easiest to test and matches contract `{access_token, refresh_token(cookie)}`. |
+| T03 playground + knowledge sources use a FakeSession `get_db` override + deterministic fake embedder/LLM | `DATABASE_URL` empty (Neon key waiting); no external service called in T03, so fast tests are real and hermetic. |
+| `decode_token` signs `access`/`email_verification` with `JWT_SECRET`, `refresh` with `JWT_REFRESH_SECRET` | Email verification is short-lived; reuse access-secret path so no new secret env var needed. |
+
+## Known bugs
+
+| Bug | File | Notes |
+|-----|------|-------|
+| (none) | — | T02/T03 fast tests + ruff check/format all green. |
+
+## Unpushed commits
+
+`6764fcc` (T02 auth) and `e376fe2` (T03 core E2E) are committed on `wip/T02` but not yet pushed. First push: `git push -u origin wip/T02`.
 
 ## Key Metrics (Target ? Current)
 
