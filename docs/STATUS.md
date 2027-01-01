@@ -14,7 +14,7 @@ _Last updated: 2027-01-01_
 | T08 | Urdu/Roman Urdu detection accuracy benchmark | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T09 | WhatsApp templates client + fake (submit-ready) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T10 | Usage limits & quotas (credit tracking) | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T11 | Billing checkout: Polar fake first (global) | todo | � | � | � |
+| T11 | Billing checkout: Polar fake first (global) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T12 | XPay PKR checkout + webhooks | todo | � | � | � |
 | T13 | Billing portal + usage dashboard screen (S12) | todo | � | � | � |
 | T14 | WhatsApp connect + channel status endpoints | todo | � | � | � |

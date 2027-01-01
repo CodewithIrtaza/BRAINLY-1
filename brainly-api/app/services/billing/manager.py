@@ -8,13 +8,14 @@ A soft warning fires at 80% of the limit; requests return QUOTA_EXCEEDED
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
 
 from app.core.database import AsyncSession
-from app.models.billing import UsageEvent
+from app.models.billing import Subscription, UsageEvent
 from app.models.core import Organization
 
 WARNING_PCT = Decimal("0.80")
@@ -84,6 +85,69 @@ class BillingManager:
         self.session.add(event)
         await self.session.flush()
         return self._quota_dict(org)
+
+    async def grant_credits(self, amount: int, reason: str) -> dict[str, Any]:
+        """Add ``amount`` credits to the org (billing state from webhook only).
+
+        Records a positive ``usage_events`` row and bumps ``credits_used``.
+        Never decreases credits.
+        """
+        if amount <= 0:
+            raise ValueError("grant amount must be positive")
+        org = await self._get_org()
+        org.credits_used += amount
+        event = UsageEvent(
+            org_id=self.org_id,
+            event_type="topup",
+            credits=amount,
+            source_metadata={"reason": reason},
+        )
+        self.session.add(event)
+        await self.session.flush()
+        return self._quota_dict(org)
+
+    async def set_subscription(
+        self,
+        provider: str,
+        provider_subscription_id: str,
+        plan: str,
+        status: str,
+        credits_granted: int,
+        current_period_end=None,
+    ) -> Subscription:
+        """Create or update the org's subscription row (idempotent by provider id).
+
+        Billing state comes only from verified webhooks, never from the client.
+        """
+        org = await self._get_org()
+        result = await self.session.execute(
+            select(Subscription).where(
+                Subscription.provider_subscription_id == provider_subscription_id
+            )
+        )
+        sub = result.scalar()
+        if sub is None:
+            sub = Subscription(
+                org_id=self.org_id,
+                provider=provider,
+                provider_subscription_id=provider_subscription_id,
+                plan=plan,
+                status=status,
+                credits_granted=credits_granted,
+                current_period_end=current_period_end,
+            )
+            self.session.add(sub)
+        else:
+            sub.plan = plan
+            sub.status = status
+            sub.credits_granted = credits_granted
+            sub.current_period_end = current_period_end
+            sub.updated_at = datetime.now(UTC)
+        # Sync the org's plan and monthly credit budget from the subscription.
+        org.plan = plan
+        org.credits_monthly = credits_granted
+        await self.session.flush()
+        return sub
 
     async def quota_status(self, include_events: bool = True) -> dict[str, Any]:
         """Current quota state for the organization."""
