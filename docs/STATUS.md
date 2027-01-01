@@ -19,8 +19,8 @@ _Last updated: 2027-01-01_
 | T13 | Billing portal + usage dashboard screen (S12) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T14 | WhatsApp connect + channel status endpoints | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T15 | FAQ approve/append + answer flagging | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T16 | Knowledge types TXT/product_catalog + actions CRUD + sheets/airtable | todo | � | � | � |
-| T17 | Conversations summary + audit log + API keys | todo | � | � | � |
+| T16 | Knowledge types TXT/product_catalog + actions CRUD + sheets/airtable | done | AI agent | 2027-01-01 | 2027-01-01 |
+| T17 | Conversations summary + audit log + API keys | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T18 | Widget token lookup implemented + S05 install screen | todo | � | � | � |
 | T19 | S01 signup + S02 login screens + auth UX fixes | todo | � | � | � |
 | T20 | S06 overview + S08 leads + S13 settings screens | todo | � | � | � |

@@ -88,9 +88,7 @@ def create_app() -> FastAPI:
         )
 
     @app.exception_handler(QuotaExceeded)
-    async def quota_exceeded_handler(
-        request: Request, exc: QuotaExceeded
-    ) -> JSONResponse:
+    async def quota_exceeded_handler(request: Request, exc: QuotaExceeded) -> JSONResponse:
         """TECH_DESIGN §5 shared error format for QUOTA_EXCEEDED (409)."""
         return JSONResponse(
             status_code=exc.status_code,
@@ -129,7 +127,7 @@ def create_app() -> FastAPI:
     app.include_router(exports.router, prefix="/api/v1/exports", tags=["exports"])
     app.include_router(webhooks.router, prefix="/api/v1/webhooks", tags=["webhooks"])
     app.include_router(whatsapp.router, prefix="/api/v1/whatsapp", tags=["whatsapp"])
-    app.include_router(admin.router, prefix="/api/v1/admin", tags=["admin"])
+    app.include_router(admin.router, prefix="/api/v1", tags=["admin"])
 
     return app
 

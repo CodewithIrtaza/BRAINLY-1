@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, HttpUrl
 
 
 class SourceType(StrEnum):
-    """Allowed knowledge source types."""
+    """Allowed knowledge source types. txt/product_catalog added in T16."""
 
     website = "website"
     pdf = "pdf"
@@ -15,6 +15,8 @@ class SourceType(StrEnum):
     csv = "csv"
     faq = "faq"
     sitemap = "sitemap"
+    txt = "txt"
+    product_catalog = "product_catalog"
 
 
 class SourceCreate(BaseModel):
