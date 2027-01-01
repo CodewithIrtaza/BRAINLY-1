@@ -1,8 +1,9 @@
 """Live test for XPay by PostEx."""
 
 import os
-import pytest
+
 import httpx
+import pytest
 
 
 @pytest.mark.live
@@ -14,7 +15,7 @@ async def test_xpay_health():
     """Test XPay: GET /api/v1/health."""
     headers = {"Authorization": f"Bearer {os.environ['XPAY_API_KEY']}"}
     base_url = os.getenv("XPAY_BASE_URL", "https://api.xpay.com.pk")
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(f"{base_url}/api/v1/health", headers=headers)

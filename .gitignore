@@ -12,6 +12,7 @@ htmlcov/
 # Secrets
 .env
 .env.*
+!.env.example
 
 # JavaScript
 node_modules/

@@ -2,8 +2,8 @@
 """Alembic migration wrapper."""
 
 import os
-import sys
 import subprocess
+import sys
 
 
 def main():

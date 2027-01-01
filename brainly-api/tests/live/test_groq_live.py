@@ -1,6 +1,7 @@
 """Live test for Groq API."""
 
 import os
+
 import pytest
 from groq import AsyncGroq
 
@@ -13,7 +14,7 @@ from groq import AsyncGroq
 async def test_groq_models_list():
     """Test Groq: GET /openai/v1/models."""
     client = AsyncGroq(api_key=os.environ["GROQ_API_KEY"])
-    
+
     try:
         models = await client.models.list()
         assert len(models.data) > 0
@@ -33,7 +34,7 @@ async def test_groq_models_list():
 async def test_groq_chat_completion():
     """Test Groq: 1 chat completion with max_tokens=5."""
     client = AsyncGroq(api_key=os.environ["GROQ_API_KEY"])
-    
+
     try:
         response = await client.chat.completions.create(
             model="llama-3.1-8b-instant",

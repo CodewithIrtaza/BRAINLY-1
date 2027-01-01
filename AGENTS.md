@@ -1,21 +1,21 @@
 # AGENTS.md - Brainly
 
-Brainly turns a business's website, documents, FAQs, products, and policies into a branded AI agent that answers customers in Urdu, Roman Urdu, and English, captures and qualifies leads, performs actions (booking, order lookup, ticket creation), and escalates to humans with full context â€” all via one JavaScript snippet. SMBs in Pakistan (primary) and globally pay via credit-based subscriptions.
+Brainly turns a business's website, documents, FAQs, products, and policies into a branded AI agent that answers customers in Urdu, Roman Urdu, and English, captures and qualifies leads, performs actions (booking, order lookup, ticket creation), and escalates to humans with full context — all via one JavaScript snippet. SMBs in Pakistan (primary) and globally pay via credit-based subscriptions.
 
 ## Stack and layout
 
 - Backend: Python 3.11+, FastAPI 0.115.0, SQLAlchemy 2.0, pgvector in `brainly-api/`. Frontend: React 18, Vite 5, TypeScript 5, Tailwind 3 in `brainly-dashboard/`. Widget: Vanilla TypeScript, Vite 5 in `brainly-widget/`.
 - Database: Neon Postgres + pgvector (HNSW index). Migrations are numbered SQL files in `brainly-api/migrations/`.
-- Python venv: `brainly-api/.venv`, created and installed by the human. Always call it by path: `brainly-api/.venv/bin/python`.
+- Python venv: `brainly-api/.venv`, created and installed by the human. Always call it by path: `brainly-api\.venv\Scripts\python.exe` (Windows) or `brainly-api/.venv/bin/python` (Unix).
 - Do not add a framework, service or env var that is not in docs/TECH_DESIGN.md without asking.
 
-## Commands (unverified until Prompt 5 Part B runs them)
+## Commands (verified 2026-12-24 on Python 3.12.13)
 
-- Install (human only): `pip install -r brainly-api/requirements.txt`
-- Run dev server: `cd brainly-api && ../.venv/bin/uvicorn app.main:app --reload`
-- Fast tests (fakes): `brainly-api/.venv/bin/python -m pytest`
-- Live checks (real services, local only): `brainly-api/.venv/bin/python -m pytest -m live`
-- Lint and format: `brainly-api/.venv/bin/ruff check . && brainly-api/.venv/bin/ruff format .`
+- Install (human only): `brainly-api\.venv\Scripts\python.exe -m pip install -r requirements.txt`
+- Run dev server: `cd brainly-api && .venv\Scripts\uvicorn.exe app.main:app --reload`
+- Fast tests (fakes): `brainly-api\.venv\Scripts\python.exe -m pytest`
+- Live checks (real services, local only): `brainly-api\.venv\Scripts\python.exe -m pytest -m live`
+- Lint and format: `brainly-api\.venv\Scripts\ruff.exe check . && brainly-api\.venv\Scripts\ruff.exe format .`
 
 ## Never
 

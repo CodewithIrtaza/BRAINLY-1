@@ -1,6 +1,7 @@
 """Live test for Upstash Redis."""
 
 import os
+
 import pytest
 import redis.asyncio as redis
 
@@ -13,7 +14,7 @@ import redis.asyncio as redis
 async def test_upstash_ping():
     """Test Upstash: PING."""
     client = redis.from_url(os.environ["REDIS_URL"], decode_responses=True)
-    
+
     try:
         result = await client.ping()
         assert result is True

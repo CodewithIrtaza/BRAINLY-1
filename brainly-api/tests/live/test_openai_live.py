@@ -1,6 +1,7 @@
 """Live test for OpenAI API."""
 
 import os
+
 import pytest
 from openai import AsyncOpenAI
 
@@ -13,7 +14,7 @@ from openai import AsyncOpenAI
 async def test_openai_models_list():
     """Test OpenAI: GET /v1/models."""
     client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
-    
+
     try:
         models = await client.models.list()
         assert len(models.data) > 0
@@ -33,7 +34,7 @@ async def test_openai_models_list():
 async def test_openai_chat_completion():
     """Test OpenAI: 1 chat completion with max_tokens=5."""
     client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
-    
+
     try:
         response = await client.chat.completions.create(
             model="gpt-4o-mini",

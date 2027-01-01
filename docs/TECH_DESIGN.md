@@ -14,9 +14,10 @@
 | **Primary DB** | Neon Postgres + pgvector | 1 GB storage, 100 CU-hours/mo free; branching for preview deploys; pgvector built-in | Supabase (500 MB, no branching on free, pauses after 1 wk inactivity) | ✅ 1 GB covers ~100 orgs with embeddings |
 | **Vector Search** | pgvector on Neon (HNSW index) | Runs in same DB, no extra infra, hybrid search (BM25 + vector) | Pinecone (free tier 100K vectors, separate network hop) | ✅ Included in Neon free |
 | **Embeddings** | sentence-transformers/all-MiniLM-L6-v2 (CPU, self-hosted) | $0, ~200 texts/sec/core, runs in API container | OpenAI text-embedding-3-small ($0.02/1M tok, network latency) | ✅ Zero cost |
-| **Primary LLM (Paid Tiers)** | OpenAI GPT-4o-mini | $0.15/1M in, $0.60/1M out; $5 trial credit; best Urdu/Roman Urdu | Anthropic Claude 3.5 Haiku (no Pakistan billing, higher cost) | ✅ $5 credit = ~33M tokens |
 | **Primary LLM (Free Tier)** | Groq Llama-3.1-70B/8B | Free tier 10 req/min, 100 req/day (cutting Dec 14, 2026) | Together AI (rate limited, less reliable) | ⚠️ Monitor; will deprecate |
-| **Fallback LLM** | OpenAI GPT-4o-mini (for Free) / Groq (for Paid) | Cross-fallback on error/quota | — | ✅ Cost-controlled |
+| **Primary LLM (Starter $29)** | NVIDIA NIM | $29/mo plan; work email API key | OpenAI GPT-4o-mini (too costly for Starter margin) | — |
+| **Primary LLM (Growth $79)** | OpenAI GPT-4o-mini | $0.15/1M in, $0.60/1M out; $5 trial credit; best Urdu/Roman Urdu | Anthropic Claude 3.5 Haiku (no Pakistan billing, higher cost) | ✅ $5 credit = ~33M tokens |
+| **Fallback LLM** | Cross-fallback: Free→OpenAI, Starter→Groq, Growth→Groq | Cross-fallback on error/quota | — | ✅ Cost-controlled |
 | **Task Queue** | arq + Upstash Redis | Serverless Redis: 10K req/day, 256 MB free; arq for async jobs | Celery + Redis (needs persistent worker) | ✅ 10K req/day = 300K/mo |
 | **Email** | Resend | 3K emails/mo free; React Email templates; webhook for delivery status | SendGrid (100/day free, complex setup) | ✅ 3K/mo = ~100 emails/org |
 | **File Storage** | Cloudflare R2 | 10 GB/mo free, zero egress fees, S3-compatible | AWS S3 (egress costs, 5 GB free only 12 mo) | ✅ 10 GB covers uploads |
@@ -42,9 +43,10 @@
 
 | Capability | Implementation | Where It Lives |
 |------------|----------------|----------------|
-| **Primary LLM (Paid: Starter/Growth)** | OpenAI GPT-4o-mini (chat completions, streaming, structured output via Instructor) | `services/llm/openai_client.py` + `router.py` |
 | **Primary LLM (Free Tier)** | Groq Llama-3.1-70B/8B (free tier, same interface) | `services/llm/groq_client.py` + `router.py` |
-| **Fallback LLM** | Cross-fallback: Free→OpenAI on error, Paid→Groq on error | `services/llm/router.py` (tier-aware routing) |
+| **Primary LLM (Starter $29)** | NVIDIA NIM (chat completions, streaming) | `services/llm/nvidia_client.py` + `router.py` |
+| **Primary LLM (Growth $79)** | OpenAI GPT-4o-mini (chat completions, streaming, structured output via Instructor) | `services/llm/openai_client.py` + `router.py` |
+| **Fallback LLM** | Cross-fallback: Free→OpenAI, Starter→Groq, Growth→Groq on error | `services/llm/router.py` (tier-aware routing) |
 | **Embeddings** | `sentence-transformers/all-MiniLM-L6-v2` (CPU, batch encode, 384-dim) | `services/embeddings/local_embedder.py` |
 | **Vector Search** | pgvector HNSW index on `document_chunks.embedding` + hybrid BM25 (tsvector) | `services/knowledge/search.py` |
 | **RAG Pipeline** | Retrieve top-k (vector + BM25) → rerank → inject into system prompt → stream with citations | `services/widget/conversation.py` → `streaming.py` |
@@ -63,15 +65,22 @@
 ```python
 async def route_llm_call(messages, tools, org_id, conversation_id):
     org = await get_org(org_id)
-    
+
     # FREE TIER (500 credits/mo): Groq primary — $0 cost
     if org.plan == "free":
         try:
             return await groq_chat(messages, tools)      # Llama-3.1-70B/8B
         except (RateLimitError, APIError, Timeout):
             return await openai_chat(messages, tools)    # Emergency fallback
-    
-    # PAID TIERS (Starter $29, Growth $79): OpenAI primary — best quality
+
+    # STARTER TIER ($29/mo): NVIDIA NIM primary
+    if org.plan == "starter":
+        try:
+            return await nvidia_chat(messages, tools)    # NVIDIA NIM
+        except (RateLimitError, APIError, Timeout):
+            return await groq_chat(messages, tools)      # Fallback
+
+    # GROWTH TIER ($79/mo): OpenAI primary — best quality
     try:
         return await openai_chat(messages, tools)        # GPT-4o-mini
     except (RateLimitError, APIError, Timeout):
@@ -79,8 +88,9 @@ async def route_llm_call(messages, tools, org_id, conversation_id):
 ```
 
 **Cost Logic:**
-- Free users → Groq (free tier) = $0 OpenAI cost
-- Paid users → OpenAI GPT-4o-mini = ~$0.50/mo (Starter), ~$2.50/mo (Growth)
+- Free users → Groq (free tier) = $0
+- Starter users → NVIDIA NIM = covered by $29/mo plan
+- Growth users → OpenAI GPT-4o-mini = ~$2.50/mo
 - Credits charged per message (1 credit) regardless of model
 
 ---
@@ -537,8 +547,9 @@ CREATE POLICY org_isolation ON conversations
 
 | Service | Why | Limits (Free Tier) | Wrapper Module | Fake in Tests | LIVE CHECK |
 |---------|-----|-------------------|----------------|---------------|------------|
-| **OpenAI GPT-4o-mini** | Primary LLM for Paid tiers (Starter/Growth), best Urdu | $5 credit, then $0.15/1M in | `llm/openai_client.py` | `tests/fakes/fake_openai.py` returns canned grounded answers | `GET /v1/models` + 1 chat completion (5 tokens) |
-| **Groq Llama-3.1** | Primary LLM for Free tier (500 credits), fallback for Paid | 10 req/min, 100 req/day (cutting Dec 14) | `llm/groq_client.py` | `tests/fakes/fake_groq.py` same interface | `GET /openai/v1/models` + 1 completion |
+| **OpenAI GPT-4o-mini** | Primary LLM for Growth tier ($79), best Urdu | $5 credit, then $0.15/1M in | `llm/openai_client.py` | `tests/fakes/fake_openai.py` returns canned grounded answers | `GET /v1/models` + 1 chat completion (5 tokens) |
+| **Groq Llama-3.1** | Primary LLM for Free tier (500 credits), fallback for Starter/Growth | 10 req/min, 100 req/day (cutting Dec 14) | `llm/groq_client.py` | `tests/fakes/fake_groq.py` same interface | `GET /openai/v1/models` + 1 completion |
+| **NVIDIA NIM** | Primary LLM for Starter tier ($29/mo) | Per $29/mo plan | `llm/nvidia_client.py` | `tests/fakes/fake_nvidia.py` same interface | `GET /models` + 1 completion |
 | **sentence-transformers** | Embeddings (CPU) | Unlimited (local) | `embeddings/local_embedder.py` | `tests/fakes/fake_embedder.py` returns deterministic vectors | Embed "test" → 384-dim vector |
 | **Neon Postgres + pgvector** | Primary DB, vector search | 1 GB, 100 CU-hrs/mo | `db/session.py` (SQLAlchemy 2.0) | `tests/fakes/fake_db.py` (sqlite + pgvector mock) | `SELECT 1` + `CREATE EXTENSION vector` |
 | **Meta WhatsApp Cloud API** | WhatsApp channel | 1K free service convos/mo/number | `channels/whatsapp/client.py` | `tests/fakes/fake_whatsapp.py` accepts webhooks | `GET /{waba_id}/phone_numbers` |
@@ -855,7 +866,9 @@ docker-compose.yml                    # Local: API + Postgres + Redis + Worker
 | `DATABASE_URL_DIRECT` | Neon direct connection (for pg_cron, bulk) | Neon Console → Project → Connection Details | Both | pg_cron jobs, seeding |
 | `REDIS_URL` | Upstash Redis connection string | Upstash Console → Database → Details | Both | Start arq worker, rate limiting |
 | `OPENAI_API_KEY` | OpenAI secret key | OpenAI Platform → API Keys | Both | LLM calls, embeddings (if not local) |
-| `GROQ_API_KEY` | Groq secret key | Groq Console → API Keys | Both | Primary LLM for Free tier, fallback for Paid |
+| `GROQ_API_KEY` | Groq secret key | Groq Console → API Keys | Both | Primary LLM for Free tier, fallback for Starter/Growth |
+| `NVIDIA_API_KEY` | NVIDIA NIM secret key | NVIDIA Console → API Keys | Both | Primary LLM for Starter tier ($29/mo) |
+| `NVIDIA_BASE_URL` | NVIDIA NIM endpoint base URL | NVIDIA Console | Both | Primary LLM for Starter tier ($29/mo) |
 | `RESEND_API_KEY` | Resend API key | Resend Console → API Keys | Both | Magic links, notifications |
 | `RESEND_DOMAIN` | Verified sending domain | Resend Console → Domains | Both | Email delivery |
 | `R2_ACCOUNT_ID` | Cloudflare account ID | Cloudflare Dashboard → R2 | Both | File uploads |

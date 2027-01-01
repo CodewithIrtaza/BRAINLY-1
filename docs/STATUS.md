@@ -1,6 +1,6 @@
 # Project Status - Brainly
 
-_Last updated: 2026-12-31_
+_Last updated: 2027-01-01_
 
 ## Task Board (from docs/TASKS.md)
 
@@ -37,19 +37,19 @@ _Last updated: 2026-12-31_
 
 | Service | Purpose | Status | Last Check | Notes |
 |---------|---------|--------|------------|-------|
-| sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2026-12-31 | Embed "test" ? 384-dim vector; no key needed |
-| Neon Postgres + pgvector | Primary DB, vector search | waiting for key | 2026-12-24 | DATABASE_URL empty |
-| OpenAI GPT-4o-mini | Primary LLM (Growth tier) | waiting for key | 2026-12-24 | OPENAI_API_KEY empty |
-| Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | waiting for key | 2026-12-24 | GROQ_API_KEY empty |
+| sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2027-01-01 | Embed "test" ? 384-dim vector; no key needed |
+| Neon Postgres + pgvector | Primary DB, vector search | waiting for key | 2027-01-01 | DATABASE_URL empty |
+| OpenAI GPT-4o-mini | Primary LLM (Growth tier) | waiting for key | 2027-01-01 | OPENAI_API_KEY empty |
+| Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | waiting for key | 2027-01-01 | GROQ_API_KEY empty |
 | NVIDIA NIM | Primary LLM (Starter tier \/mo) | � | � | NVIDIA_API_KEY empty |
-| Meta WhatsApp Cloud API | WhatsApp channel | waiting for key | 2026-12-24 | WHATSAPP_APP_ID/SECRET empty |
-| Resend | Transactional email | waiting for key | 2026-12-24 | RESEND_API_KEY empty |
-| Cloudflare R2 | File storage (PDFs, uploads) | waiting for key | 2026-12-24 | R2_* empty |
-| Upstash Redis | Task queue (arq) + cache + rate limit | waiting for key | 2026-12-24 | REDIS_URL empty |
-| Polar.sh | Global billing (MoR) | waiting for key | 2026-12-24 | POLAR_ACCESS_TOKEN empty |
-| XPay by PostEx | Local PKR billing | waiting for key | 2026-12-24 | XPAY_API_KEY empty |
-| PostHog (self-hosted on Neon) | Product analytics + feature flags | waiting for key | 2026-12-24 | POSTHOG_API_KEY/HOST empty |
-| Sentry + Logfire | Error tracking + performance monitoring | waiting for key | 2026-12-24 | SENTRY_DSN empty |
+| Meta WhatsApp Cloud API | WhatsApp channel | waiting for key | 2027-01-01 | WHATSAPP_APP_ID/SECRET empty |
+| Resend | Transactional email | waiting for key | 2027-01-01 | RESEND_API_KEY empty |
+| Cloudflare R2 | File storage (PDFs, uploads) | waiting for key | 2027-01-01 | R2_* empty |
+| Upstash Redis | Task queue (arq) + cache + rate limit | waiting for key | 2027-01-01 | REDIS_URL empty |
+| Polar.sh | Global billing (MoR) | waiting for key | 2027-01-01 | POLAR_ACCESS_TOKEN empty |
+| XPay by PostEx | Local PKR billing | waiting for key | 2027-01-01 | XPAY_API_KEY empty |
+| PostHog (self-hosted on Neon) | Product analytics + feature flags | waiting for key | 2027-01-01 | POSTHOG_API_KEY/HOST empty |
+| Sentry + Logfire | Error tracking + performance monitoring | waiting for key | 2027-01-01 | SENTRY_DSN empty |
 | Google Cloud Run | API hosting (FastAPI containers) | not needed yet | � | Always-free: 2M req/mo |
 | Cloudflare Pages | Dashboard hosting (React/Vite) | not needed yet | � | Unlimited sites, 500 builds/mo |
 | Cloudflare Workers | Widget hosting (Vanilla TS) | not needed yet | � | 100K req/day free |

@@ -1,8 +1,8 @@
 """Live test for Resend Email."""
 
 import os
+
 import pytest
-from resend import Emails
 
 
 @pytest.mark.live
@@ -15,7 +15,7 @@ async def test_resend_domains():
     try:
         import resend
         resend.api_key = os.environ["RESEND_API_KEY"]
-        
+
         domains = resend.Domains.list()
         assert "data" in domains
         print("OK: GET /domains")

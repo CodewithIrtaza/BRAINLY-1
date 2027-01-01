@@ -245,8 +245,9 @@ Small and medium businesses in Pakistan (and similar markets) lose leads and was
 
 | Service | Purpose | Cost | Free Tier | Status |
 |---------|---------|------|-----------|--------|
-| **OpenAI GPT-4o-mini** | Primary LLM | $0.15/1M in, $0.60/1M out | $5 credit | ✅ Verified |
-| **Groq (Llama-3.1-70B/8B)** | Fallback LLM | Free tier: 10 req/min, 100 req/day per model (cutting Dec 14, 2026) | ✅ But shrinking | ⚠️ Monitor |
+| **OpenAI GPT-4o-mini** | Primary LLM for Growth tier | $0.15/1M in, $0.60/1M out | $5 credit | ✅ Verified |
+| **Groq (Llama-3.1-70B/8B)** | Primary LLM for Free tier, fallback for Starter/Growth | Free tier: 10 req/min, 100 req/day per model (cutting Dec 14, 2026) | ✅ But shrinking | ⚠️ Monitor |
+| **NVIDIA NIM** | Primary LLM for Starter tier ($29/mo) | Per $29/mo plan | — | — |
 | **sentence-transformers (all-MiniLM-L6-v2)** | Embeddings (self-hosted CPU) | $0 | ✅ Free | ✅ Verified (~150-250 texts/sec/core) |
 | **Neon Postgres + pgvector** | Primary DB + Vector search | $19/mo paid | ✅ 1 GB storage, 100 CU-hours/project/mo | ✅ Verified |
 | **Meta Cloud API (WhatsApp)** | WhatsApp channel | ~$0.005-0.008/convo after 1,000 free service convos/mo | ✅ 1,000 free service convos/mo/number | ✅ Verified (Nov 2024 model) |
@@ -316,7 +317,8 @@ Small and medium businesses in Pakistan (and similar markets) lose leads and was
 - [ ] **Sentry + Logfire** (observability) — `brainly@`
 - [ ] **PostHog** (analytics) — `brainly@`
 - [ ] **Groq** (LLM fallback) — `brainly@`
-- [ ] **OpenAI** (LLM primary, $5 credit) — `brainly@`
+- [ ] **NVIDIA** (LLM primary for Starter tier) — `brainly@`
+- [ ] **OpenAI** (LLM primary for Growth tier, $5 credit) — `brainly@`
 - [ ] **GitHub** (3 repos: brainly-api, brainly-dashboard, brainly-widget) — `brainly@`
 - [ ] **Google Cloud** (Cloud Run for API hosting) — `brainly@` (needs credit card for verification, but always-free tier)
 

@@ -13,6 +13,8 @@ build-backend = "setuptools.build_meta"
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+
+[tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -25,8 +27,9 @@ select = [
     "T20", # flake8-print
 ]
 ignore = [
-    "S101", # assert in tests
-    "T201", # print in scripts
+    "S101",  # assert in tests
+    "T201",  # print in scripts
+    "B008",  # Depends() in argument defaults is the standard FastAPI pattern
 ]
 exclude = [".venv", "migrations", "__pycache__", ".git"]
 

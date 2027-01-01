@@ -5,8 +5,22 @@ import asyncio
 import os
 import sys
 from uuid import uuid4
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
+
+USERS_SQL = (
+    "INSERT INTO users (id, email, hashed_password, is_verified, "
+    "is_superuser, created_at, updated_at) "
+    "VALUES (:id, 'dev@brainly.local', '$2b$12$fakehashedpassword', true, false, now(), now()) "
+    "ON CONFLICT (email) DO NOTHING"
+)
+
+ORGS_SQL = (
+    "INSERT INTO organizations (id, name, slug, plan, credits_monthly, credits_used, created_at) "
+    "VALUES (:id, 'Dev Organization', 'dev-org', 'growth', 25000, 0, now()) "
+    "ON CONFLICT (id) DO NOTHING"
+)
 
 
 async def main():
@@ -18,22 +32,11 @@ async def main():
     engine = create_async_engine(db_url)
     try:
         async with engine.connect() as conn:
-            # Create a dev user and org
             user_id = uuid4()
             org_id = user_id  # MVP: org_id = user_id
 
-            await conn.execute(text("""
-                INSERT INTO users (id, email, hashed_password, is_verified, is_superuser, created_at, updated_at)
-                VALUES (:id, 'dev@brainly.local', '$2b$12$fakehashedpassword', true, false, now(), now())
-                ON CONFLICT (email) DO NOTHING
-            """), {"id": user_id})
-
-            await conn.execute(text("""
-                INSERT INTO organizations (id, name, slug, plan, credits_monthly, credits_used, created_at)
-                VALUES (:id, 'Dev Organization', 'dev-org', 'growth', 25000, 0, now())
-                ON CONFLICT (id) DO NOTHING
-            """), {"id": org_id})
-
+            await conn.execute(text(USERS_SQL), {"id": user_id})
+            await conn.execute(text(ORGS_SQL), {"id": org_id})
             await conn.commit()
             print(f"OK: Seeded dev user {user_id} and org {org_id}")
         return 0

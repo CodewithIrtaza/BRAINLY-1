@@ -4,8 +4,11 @@
 import asyncio
 import os
 import sys
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
+
+INSERT_SQL = "INSERT INTO test_live (name, embedding) VALUES ('test', '[0.1,0.2,0.3]')"
 
 
 async def main():
@@ -28,14 +31,15 @@ async def main():
             print("OK: CREATE EXTENSION vector")
 
             # Vector operations
-            await conn.execute(text("SELECT '[1,2,3]'::vector(3) <-> '[4,5,6]'::vector(3) as dist"))
+            dist = "SELECT '[1,2,3]'::vector(3) <-> '[4,5,6]'::vector(3) as dist"
+            await conn.execute(text(dist))
             print("OK: Vector operations work")
 
             # Write, read, delete
             await conn.execute(text("""
                 CREATE TEMP TABLE test_live (id SERIAL PRIMARY KEY, name TEXT, embedding vector(3))
             """))
-            await conn.execute(text("INSERT INTO test_live (name, embedding) VALUES ('test', '[0.1,0.2,0.3]')"))
+            await conn.execute(text(INSERT_SQL))
             await conn.commit()
             print("OK: WRITE")
 
@@ -45,7 +49,9 @@ async def main():
 
             await conn.execute(text("DELETE FROM test_live WHERE name = 'test'"))
             await conn.commit()
-            result = await conn.execute(text("SELECT COUNT(*) FROM test_live WHERE name = 'test'"))
+            result = await conn.execute(
+                text("SELECT COUNT(*) FROM test_live WHERE name = 'test'")
+            )
             assert result.scalar() == 0
             print("OK: DELETE")
 

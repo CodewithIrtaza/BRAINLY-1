@@ -1,8 +1,9 @@
 """Live test for PostHog (self-hosted)."""
 
 import os
-import pytest
+
 import httpx
+import pytest
 
 
 @pytest.mark.live
@@ -14,7 +15,7 @@ async def test_posthog_projects():
     """Test PostHog: GET /api/projects/."""
     headers = {"Authorization": f"Bearer {os.environ['POSTHOG_API_KEY']}"}
     host = os.environ["POSTHOG_HOST"].rstrip("/")
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(f"{host}/api/projects/", headers=headers)

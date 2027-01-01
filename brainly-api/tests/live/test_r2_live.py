@@ -1,14 +1,17 @@
 """Live test for Cloudflare R2."""
 
 import os
-import pytest
+
 import boto3
+import pytest
 from botocore.config import Config
+
+R2_KEYS = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET_NAME"]
 
 
 @pytest.mark.live
 @pytest.mark.skipif(
-    not all(os.getenv(k) for k in ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET_NAME"]),
+    not all(os.getenv(k) for k in R2_KEYS),
     reason="R2 credentials not set - skipping live R2 test",
 )
 async def test_r2_head_bucket():
@@ -21,7 +24,7 @@ async def test_r2_head_bucket():
         config=Config(signature_version="s3v4"),
         region_name="auto",
     )
-    
+
     try:
         response = s3.head_bucket(Bucket=os.environ["R2_BUCKET_NAME"])
         assert response["ResponseMetadata"]["HTTPStatusCode"] == 200

@@ -1,8 +1,9 @@
 """Live test for Polar.sh."""
 
 import os
-import pytest
+
 import httpx
+import pytest
 
 
 @pytest.mark.live
@@ -13,7 +14,7 @@ import httpx
 async def test_polar_products():
     """Test Polar: GET /v1/products."""
     headers = {"Authorization": f"Bearer {os.environ['POLAR_ACCESS_TOKEN']}"}
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get("https://api.polar.sh/v1/products", headers=headers)
