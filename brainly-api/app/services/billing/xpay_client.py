@@ -87,3 +87,22 @@ class XPayClient:
         if not url:
             raise XPayClientError("XPay checkout response missing checkout URL")
         return url
+
+    async def create_portal_session(
+        self, customer_id: str, return_url: str
+    ) -> str:
+        """Create an XPay customer-portal session and return its URL."""
+        resp = await self._client.post(
+            f"{self.base_url}/customers/{customer_id}/portal",
+            json={"return_url": return_url},
+        )
+        logger.info("xpay.portal.status", status=resp.status_code)
+        if resp.status_code >= 400:
+            raise XPayClientError(
+                f"XPay portal failed: HTTP {resp.status_code}"
+            )
+        data = resp.json()
+        url = data.get("url") or data.get("portal_url")
+        if not url:
+            raise XPayClientError("XPay portal response missing portal URL")
+        return url

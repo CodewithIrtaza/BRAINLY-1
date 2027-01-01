@@ -45,9 +45,32 @@ class CheckoutResponse(BaseModel):
     url: str
 
 
-@router.get("/portal")
-async def get_portal():
-    return {"message": "Not implemented"}
+class PortalResponse(BaseModel):
+    url: str
+
+
+@router.get("/portal", response_model=PortalResponse)
+async def get_portal(
+    org_id: UUID = Depends(get_org_id),
+) -> PortalResponse:
+    """Open a customer-portal session for the caller's org.
+
+    Opens the provider's billing portal (default: Polar) so the owner can
+    manage their subscription and payment methods. Returns the portal URL.
+    """
+    client = _billing_client("polar")
+    try:
+        url = await client.create_portal_session(
+            customer_id=str(org_id),
+            return_url=str(settings.APP_BASE_URL),
+        )
+    except (PolarClientError, XPayClientError) as exc:
+        raise HTTPException(
+            status_code=HTTPStatus.BAD_GATEWAY, detail=str(exc)
+        ) from exc
+    finally:
+        await client.close()
+    return PortalResponse(url=url)
 
 
 @router.post("/checkout", response_model=CheckoutResponse)
