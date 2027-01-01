@@ -43,6 +43,7 @@ async def _apply_subscription_event(
     org_id: UUID,
     provider: str,
     subscription: dict[str, Any],
+    event_id: str | None = None,
 ) -> None:
     """Apply a subscription webhook event: upsert row + grant credits.
 
@@ -66,9 +67,8 @@ async def _apply_subscription_event(
         status=status_value or "active",
         credits_granted=credits_granted,
         current_period_end=current_period_end,
+        event_id=event_id,
     )
-    if credits_granted:
-        await manager.grant_credits(credits_granted, reason=f"{provider}.subscription.created")
 
 
 def _org_id_from_subscription(subscription: dict[str, Any]) -> UUID | None:
@@ -122,7 +122,9 @@ async def polar_webhook(
             text("SET LOCAL app.current_org_id = :org_id"),
             {"org_id": str(org_id)},
         )
-        await _apply_subscription_event(session, org_id, "polar", subscription)
+        await _apply_subscription_event(
+            session, org_id, "polar", subscription, event_id=event.get("id")
+        )
     return {"received": True}
 
 
@@ -160,7 +162,9 @@ async def xpay_webhook(
         )
         manager = BillingManager(session, org_id)
         if event_type == "payment.success":
-            await _apply_subscription_event(session, org_id, "xpay", subscription)
+            await _apply_subscription_event(
+                session, org_id, "xpay", subscription, event_id=event.get("id")
+            )
         elif event_type == "payment.failed":
             await manager.set_subscription(
                 provider="xpay",

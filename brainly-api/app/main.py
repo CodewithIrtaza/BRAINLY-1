@@ -1,9 +1,11 @@
 """Brainly API - FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.v1.routes import (
     actions,
@@ -25,6 +27,7 @@ from app.api.v1.routes import (
 from app.core.config import settings
 from app.core.database import db_health, dispose_engine
 from app.core.rls import RLSMiddleware
+from app.services.billing.manager import QuotaExceeded
 
 
 @asynccontextmanager
@@ -57,6 +60,49 @@ def create_app() -> FastAPI:
 
     # RLS Middleware - must be added before routes
     app.add_middleware(RLSMiddleware)
+
+    # Shared error format (TECH_DESIGN §5): every HTTPException returns
+    # {error:{code,message,details,request_id}} instead of {"detail": ...}.
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        code_map = {
+            status.HTTP_400_BAD_REQUEST: "VALIDATION_ERROR",
+            status.HTTP_401_UNAUTHORIZED: "UNAUTHORIZED",
+            status.HTTP_403_FORBIDDEN: "FORBIDDEN",
+            status.HTTP_404_NOT_FOUND: "NOT_FOUND",
+            status.HTTP_409_CONFLICT: "QUOTA_EXCEEDED",
+            status.HTTP_422_UNPROCESSABLE_ENTITY: "VALIDATION_ERROR",
+            status.HTTP_429_TOO_MANY_REQUESTS: "RATE_LIMITED",
+            status.HTTP_502_BAD_GATEWAY: "PROVIDER_ERROR",
+        }
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": code_map.get(exc.status_code, "INTERNAL_ERROR"),
+                    "message": exc.detail if isinstance(exc.detail, str) else str(exc.detail),
+                    "details": exc.detail if isinstance(exc.detail, dict) else {},
+                    "request_id": str(uuid4()),
+                }
+            },
+        )
+
+    @app.exception_handler(QuotaExceeded)
+    async def quota_exceeded_handler(
+        request: Request, exc: QuotaExceeded
+    ) -> JSONResponse:
+        """TECH_DESIGN §5 shared error format for QUOTA_EXCEEDED (409)."""
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": exc.code,
+                    "message": "Quota exceeded",
+                    "details": {},
+                    "request_id": str(uuid4()),
+                }
+            },
+        )
 
     # Health endpoints (no auth, no RLS)
     @app.get("/")

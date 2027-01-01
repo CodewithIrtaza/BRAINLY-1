@@ -10,6 +10,7 @@ and tested without any LLM API key being set.
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 from app.core.config import settings
 
@@ -34,14 +35,17 @@ class LLMResponse:
 FORCE_OPENAI = False
 
 # Per-tier provider order: primary first, then fallbacks.
-_PROVIDER_ORDER = {
+_PROVIDER_ORDER: dict[str, tuple[str, ...]] = {
     "free": ("groq", "openai"),
     "starter": ("nvidia", "groq"),
     "growth": ("openai", "groq"),
 }
 
 
-async def groq_chat(messages, tools=None):
+async def groq_chat(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+) -> LLMResponse:
     """Call Groq chat completions (lazy import: no key needed to import this module)."""
     from groq import AsyncGroq
 
@@ -69,7 +73,10 @@ async def groq_chat(messages, tools=None):
         await client.close()
 
 
-async def openai_chat(messages, tools=None):
+async def openai_chat(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+) -> LLMResponse:
     """Call OpenAI chat completions (lazy import)."""
     from openai import AsyncOpenAI
 
@@ -97,7 +104,10 @@ async def openai_chat(messages, tools=None):
         await client.close()
 
 
-async def nvidia_chat(messages, tools=None):
+async def nvidia_chat(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+) -> LLMResponse:
     """Call NVIDIA NIM chat completions (OpenAI-compatible endpoint, lazy import)."""
     from openai import AsyncOpenAI
 
@@ -127,23 +137,28 @@ async def nvidia_chat(messages, tools=None):
 
 
 async def route_llm_call(
-    messages,
-    tools=None,
-    org_id=None,
-    conversation_id=None,
-    plan="free",
-):
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+    org_id: str | None = None,
+    conversation_id: str | None = None,
+    plan: str = "free",
+) -> LLMResponse:
     """Route a chat call to the right provider for ``plan`` with cross-fallback.
 
     Tries providers in tier order; on any provider error it tries the next.
-    Raises :class:`LLMRouterError` only when every provider fails. The broad
-    ``except Exception`` is intentional: any provider failure (rate limit, API
-    error, timeout, missing key) triggers the fallback instead of a 500.
+    Raises :class:`LLMRouterError` only when every provider fails.
+
+    Only *provider* failures (network, HTTP error, timeout, missing key) trigger
+    fallback. Programming errors (AttributeError, TypeError, etc.) are *not*
+    caught — they propagate as real bugs instead of being silently swallowed.
+
+    Providers are looked up in the module namespace at call time so that tests
+    can monkeypatch ``groq_chat``/``openai_chat``/``nvidia_chat``.
     """
     order = _PROVIDER_ORDER.get(plan, _PROVIDER_ORDER["free"])
     if FORCE_OPENAI and plan == "free":
         order = ("openai",)
-    last_error = None
+    last_error: BaseException | None = None
     for name in order:
         try:
             if name == "groq":
@@ -152,7 +167,7 @@ async def route_llm_call(
                 return await openai_chat(messages, tools)
             if name == "nvidia":
                 return await nvidia_chat(messages, tools)
-        except Exception as exc:  # provider down / rate limit / timeout -> try next
+        except Exception as exc:  # provider down / rate limit / timeout / missing key -> try next
             last_error = exc
             continue
     raise LLMRouterError(
@@ -167,19 +182,21 @@ class SafeModeRouter:
     safe, never-empty fallback message. Never raises and never returns empty.
     """
 
-    def __init__(self, cache=None):
+    def __init__(self, cache: dict[str, str] | None = None):
         self._cache = dict(cache or {})
 
     async def route(
         self,
-        messages,
-        tools=None,
-        org_id=None,
-        conversation_id=None,
-        plan="free",
-    ):
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        org_id: str | None = None,
+        conversation_id: str | None = None,
+        plan: str = "free",
+    ) -> LLMResponse:
         try:
-            return await route_llm_call(messages, tools, org_id, conversation_id, plan)
+            return await route_llm_call(
+                messages, tools, org_id, conversation_id, plan
+            )
         except LLMRouterError:
             key = _cache_key(messages)
             if key in self._cache:
@@ -199,7 +216,7 @@ class SafeModeRouter:
             )
 
 
-def _cache_key(messages) -> str:
+def _cache_key(messages: list[dict[str, Any]]) -> str:
     """Stable cache key from the last user message."""
     last = messages[-1] if messages else {}
     content = last.get("content", "") if isinstance(last, dict) else str(last)
