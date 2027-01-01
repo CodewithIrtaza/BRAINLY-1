@@ -59,7 +59,7 @@ _Last updated: 2027-01-01_
 
 | Blocker | Since | Impact | Workaround |
 |---------|-------|--------|------------|
-| (none) | � | � | � |
+| fasttext Python package not installed | 2027-01-01 | T08 ≥90% accuracy test skipped until installed + lid.176.bin model configured | `brainly-api\.venv\Scripts\python.exe -m pip install fasttext>=0.9.3` (pinned in requirements.txt); then set `URDU_FASTTEXT_MODEL` to lid.176.bin path |
 
 ## Decisions (with reasons)
 
