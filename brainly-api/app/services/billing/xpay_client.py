@@ -81,8 +81,7 @@ class XPayClient:
             f"{self.base_url}/checkouts", json=body
         )
         logger.info("xpay.checkout.status", plan=plan, status=resp.status_code)
-        if resp.status_code >= 400:
-            raise XPayClientError(f"XPay checkout failed: HTTP {resp.status_code}")
+        resp.raise_for_status()
         data = resp.json()
         url = data.get("url") or data.get("checkout_url")
         if not url:
