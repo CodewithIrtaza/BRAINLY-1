@@ -32,6 +32,9 @@ sentence-transformers>=3.2.0
 torch>=2.6.0
 transformers>=4.46.0
 
+# Language detection (FastText lid.176.bin — TECH_DESIGN risk #5, Urdu/Roman Urdu)
+fasttext>=0.9.3
+
 # Structured Output
 instructor>=1.7.0
 
