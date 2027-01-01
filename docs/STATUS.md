@@ -15,9 +15,9 @@ _Last updated: 2027-01-01_
 | T09 | WhatsApp templates client + fake (submit-ready) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T10 | Usage limits & quotas (credit tracking) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T11 | Billing checkout: Polar fake first (global) | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T12 | XPay PKR checkout + webhooks | todo | � | � | � |
+| T12 | XPay PKR checkout + webhooks | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T13 | Billing portal + usage dashboard screen (S12) | todo | � | � | � |
-| T14 | WhatsApp connect + channel status endpoints | todo | � | � | � |
+| T14 | WhatsApp connect + channel status endpoints | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T15 | FAQ approve/append + answer flagging | todo | � | � | � |
 | T16 | Knowledge types TXT/product_catalog + actions CRUD + sheets/airtable | todo | � | � | � |
 | T17 | Conversations summary + audit log + API keys | todo | � | � | � |

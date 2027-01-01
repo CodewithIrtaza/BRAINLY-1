@@ -19,6 +19,7 @@ from app.api.v1.routes import (
     org,
     playground,
     webhooks,
+    whatsapp,
     widget,
 )
 from app.core.config import settings
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
     app.include_router(brand.router, prefix="/api/v1/brand", tags=["brand"])
     app.include_router(exports.router, prefix="/api/v1/exports", tags=["exports"])
     app.include_router(webhooks.router, prefix="/api/v1/webhooks", tags=["webhooks"])
+    app.include_router(whatsapp.router, prefix="/api/v1/whatsapp", tags=["whatsapp"])
     app.include_router(admin.router, prefix="/api/v1/admin", tags=["admin"])
 
     return app
