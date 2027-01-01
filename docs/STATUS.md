@@ -9,7 +9,7 @@ _Last updated: 2027-01-01_
 | T01–T03 | DB foundation /auth / core E2E knowledge + playground (S04) | done | AI agent | 2026-12-30 | 2026-12-31 |
 | T04 | Tenant isolation middleware + RLS enforcement | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T05 | Owner-isolation test suite for all org-scoped tables | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | todo | � | � | � |
+| T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T07 | Neon pause risk: pg_cron heartbeat job | todo | � | � | � |
 | T08 | Urdu/Roman Urdu detection accuracy benchmark | todo | � | � | � |
 | T09 | WhatsApp templates client + fake (submit-ready) | todo | � | � | � |
@@ -40,7 +40,7 @@ _Last updated: 2027-01-01_
 | sentence-transformers (local) | Embeddings (CPU, self-hosted) | OK � 1 passed | 2027-01-01 | Embed "test" ? 384-dim vector; no key needed |
 | Neon Postgres + pgvector | Primary DB, vector search | waiting for key | 2027-01-01 | DATABASE_URL empty |
 | OpenAI GPT-4o-mini | Primary LLM (Growth tier) | waiting for key | 2027-01-01 | OPENAI_API_KEY empty |
-| Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | waiting for key | 2027-01-01 | GROQ_API_KEY empty |
+| Groq Llama-3.1 | Primary LLM (Free tier), fallback for Starter/Growth | key present, live check ran (Groq returned 404 service error) | 2027-01-01 | GROQ_API_KEY set in .env |
 | NVIDIA NIM | Primary LLM (Starter tier \/mo) | � | � | NVIDIA_API_KEY empty |
 | Meta WhatsApp Cloud API | WhatsApp channel | waiting for key | 2027-01-01 | WHATSAPP_APP_ID/SECRET empty |
 | Resend | Transactional email | waiting for key | 2027-01-01 | RESEND_API_KEY empty |
