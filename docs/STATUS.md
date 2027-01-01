@@ -7,8 +7,8 @@ _Last updated: 2027-01-01_
 | Task ID | Title | Status | Assignee | Started | Done |
 |---------|-------|--------|----------|---------|------|
 | T01–T03 | DB foundation /auth / core E2E knowledge + playground (S04) | done | AI agent | 2026-12-30 | 2026-12-31 |
-| T04 | Tenant isolation middleware + RLS enforcement | todo | � | � | � |
-| T05 | Owner-isolation test suite for all org-scoped tables | todo | � | � | � |
+| T04 | Tenant isolation middleware + RLS enforcement | done | AI agent | 2027-01-01 | 2027-01-01 |
+| T05 | Owner-isolation test suite for all org-scoped tables | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | todo | � | � | � |
 | T07 | Neon pause risk: pg_cron heartbeat job | todo | � | � | � |
 | T08 | Urdu/Roman Urdu detection accuracy benchmark | todo | � | � | � |
@@ -68,6 +68,7 @@ _Last updated: 2027-01-01_
 | T02 auth uses stateless email-verification JWT (no new DB column) + refresh token as HttpOnly cookie AND in body | Keeps register/login/verify on existing `users`/`organizations` tables (T01); body+cookie is easiest to test and matches contract `{access_token, refresh_token(cookie)}`. |
 | T03 playground + knowledge sources use a FakeSession `get_db` override + deterministic fake embedder/LLM | `DATABASE_URL` empty (Neon key waiting); no external service called in T03, so fast tests are real and hermetic. |
 | `decode_token` signs `access`/`email_verification` with `JWT_SECRET`, `refresh` with `JWT_REFRESH_SECRET` | Email verification is short-lived; reuse access-secret path so no new secret env var needed. |
+| T04 `get_db` binds `SET LOCAL app.current_org_id = :org_id` on each session from `request.state.org_id` (set by RLS middleware from the JWT) | RLS policies (`org_id = current_setting('app.current_org_id')::uuid` from `001_init.sql`) then enforce tenant isolation on Postgres; `get_org_id` scopes every JWT route to the caller's org. |
 
 ## Known bugs
 

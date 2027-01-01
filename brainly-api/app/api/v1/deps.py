@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
@@ -17,9 +18,20 @@ from app.core.security import (
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-async def get_db() -> AsyncSession:
-    """Database session dependency."""
+async def get_db(request: Request) -> AsyncSession:
+    """Database session dependency.
+
+    Binds `SET LOCAL app.current_org_id = '<org_id>'` on the session so RLS
+    policies filter rows by the caller's org. `request.state.org_id` is set by
+    `app.core.rls.RLSMiddleware` from the JWT/widget token on every request.
+    """
     async for session in get_session():
+        org_id = getattr(request.state, "org_id", None)
+        if org_id is not None:
+            await session.execute(
+                text("SET LOCAL app.current_org_id = :org_id"),
+                {"org_id": str(org_id)},
+            )
         yield session
 
 
