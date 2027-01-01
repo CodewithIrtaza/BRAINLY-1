@@ -18,7 +18,7 @@ _Last updated: 2027-01-01_
 | T12 | XPay PKR checkout + webhooks | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T13 | Billing portal + usage dashboard screen (S12) | todo | � | � | � |
 | T14 | WhatsApp connect + channel status endpoints | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T15 | FAQ approve/append + answer flagging | todo | � | � | � |
+| T15 | FAQ approve/append + answer flagging | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T16 | Knowledge types TXT/product_catalog + actions CRUD + sheets/airtable | todo | � | � | � |
 | T17 | Conversations summary + audit log + API keys | todo | � | � | � |
 | T18 | Widget token lookup implemented + S05 install screen | todo | � | � | � |

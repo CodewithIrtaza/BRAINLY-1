@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.deps import get_db, get_org_id
 from app.models.core import KnowledgeSource
-from app.schemas.knowledge import SourceCreate, SourceResponse
+from app.schemas.knowledge import FAQCreate, FAQResponse, SourceCreate, SourceResponse
 
 router = APIRouter(prefix="", tags=["knowledge"])
 
@@ -55,3 +55,35 @@ async def create_source(
     db.add(source)
     await db.commit()
     return SourceResponse(id=source.id, status=source.status)
+
+
+@router.post(
+    "/faqs",
+    status_code=status.HTTP_201_CREATED,
+    response_model=FAQResponse,
+)
+async def create_faq(
+    payload: FAQCreate,
+    db: AsyncSession = Depends(get_db),
+    org_id: UUID = Depends(get_org_id),
+) -> FAQResponse:
+    """Approve/append an FAQ as a knowledge source for the caller's org.
+
+    Stored as a ``knowledge_sources`` row of type ``faq`` with the Q/A and
+    source references in its metadata.
+    """
+    source = KnowledgeSource(
+        id=uuid4(),
+        org_id=org_id,
+        type="faq",
+        url_or_path=payload.question,
+        status="ready",
+        source_metadata={
+            "question": payload.question,
+            "answer": payload.answer,
+            "source_ids": [str(s) for s in payload.source_ids],
+        },
+    )
+    db.add(source)
+    await db.commit()
+    return FAQResponse(id=source.id)
