@@ -144,8 +144,12 @@ class BillingManager:
             sub.current_period_end = current_period_end
             sub.updated_at = datetime.now(UTC)
         # Sync the org's plan and monthly credit budget from the subscription.
+        # Only reset the monthly budget when credits are actually granted
+        # (e.g. subscription.created / renewal), not on status-only updates
+        # such as payment.failed.
         org.plan = plan
-        org.credits_monthly = credits_granted
+        if credits_granted > 0:
+            org.credits_monthly = credits_granted
         await self.session.flush()
         return sub
 

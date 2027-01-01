@@ -22,22 +22,65 @@ CREDITS_PER_MONTH = {
 }
 
 
-def _verify_polar_signature(payload: bytes, signature: str | None) -> None:
-    """Verify the Polar webhook HMAC signature; raise 401 if invalid."""
-    secret = settings.get_required("POLAR_WEBHOOK_SECRET")
+def _verify_webhook_signature(payload: bytes, signature: str | None, secret_name: str) -> None:
+    """Verify a provider webhook HMAC signature; raise 401 if invalid."""
+    secret = settings.get_required(secret_name)
     if not signature:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing Polar webhook signature",
+            detail=f"Missing {secret_name}",
         )
-    expected = hmac.new(
-        secret.encode(), payload, hashlib.sha256
-    ).hexdigest()
+    expected = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, signature):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid Polar webhook signature",
+            detail=f"Invalid {secret_name}",
         )
+
+
+async def _apply_subscription_event(
+    session,
+    org_id: UUID,
+    provider: str,
+    subscription: dict[str, Any],
+) -> None:
+    """Apply a subscription webhook event: upsert row + grant credits.
+
+    Idempotent by provider_subscription_id. Billing state comes only from the
+    verified webhook, never from the client.
+    """
+    provider_subscription_id = subscription.get("id")
+    plan = subscription.get("plan")
+    status_value = subscription.get("status")
+    current_period_end = subscription.get("current_period_end")
+
+    if not provider_subscription_id or not plan:
+        return
+
+    credits_granted = CREDITS_PER_MONTH.get(plan, 0)
+    manager = BillingManager(session, org_id)
+    await manager.set_subscription(
+        provider=provider,
+        provider_subscription_id=provider_subscription_id,
+        plan=plan,
+        status=status_value or "active",
+        credits_granted=credits_granted,
+        current_period_end=current_period_end,
+    )
+    if credits_granted:
+        await manager.grant_credits(credits_granted, reason=f"{provider}.subscription.created")
+
+
+def _org_id_from_subscription(subscription: dict[str, Any]) -> UUID | None:
+    """Resolve org_id from subscription metadata."""
+    metadata = subscription.get("metadata", {}) or {}
+    org_id = metadata.get("org_id")
+    if not org_id:
+        return None
+    try:
+        return UUID(org_id)
+    except (ValueError, AttributeError):
+        return None
 
 
 @router.post("/whatsapp")
@@ -52,12 +95,50 @@ async def polar_webhook(
 ) -> dict[str, Any]:
     """Handle Polar webhooks.
 
-    Verifies the HMAC signature, stores the event id, ignores duplicates, and
-    acts only on ``subscription.created`` (grant credits + activate plan).
+    Verifies the HMAC signature, is idempotent by subscription id, and acts
+    only on ``subscription.created`` (grant credits + activate plan).
     Returns 200 fast.
     """
     body = await request.body()
-    _verify_polar_signature(body, polar_webhook_signature)
+    _verify_webhook_signature(body, polar_webhook_signature, "POLAR_WEBHOOK_SECRET")
+
+    try:
+        event = json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=HTTPStatus.BAD_REQUEST, detail="Invalid JSON payload"
+        ) from exc
+
+    if event.get("type") != "subscription.created":
+        return {"received": True}
+
+    subscription = event.get("data", {}).get("subscription", {}) or {}
+    org_id = _org_id_from_subscription(subscription)
+    if not org_id:
+        return {"received": True}
+
+    async with get_session_context() as session:
+        await session.execute(
+            text("SET LOCAL app.current_org_id = :org_id"),
+            {"org_id": str(org_id)},
+        )
+        await _apply_subscription_event(session, org_id, "polar", subscription)
+    return {"received": True}
+
+
+@router.post("/xpay")
+async def xpay_webhook(
+    request: Request,
+    xpay_webhook_signature: str | None = Header(default=None, alias="xpay-webhook-signature"),
+) -> dict[str, Any]:
+    """Handle XPay webhooks.
+
+    Verifies the HMAC signature. ``payment.success`` activates the subscription
+    and grants credits; ``payment.failed`` marks the subscription ``past_due``
+    and schedules a retry. Returns 200 fast.
+    """
+    body = await request.body()
+    _verify_webhook_signature(body, xpay_webhook_signature, "XPAY_WEBHOOK_SECRET")
 
     try:
         event = json.loads(body)
@@ -67,29 +148,8 @@ async def polar_webhook(
         ) from exc
 
     event_type = event.get("type")
-    data = event.get("data", {}) or {}
-
-    # Store event id / ignore duplicates handled by idempotency key at the
-    # Polar layer; here we are idempotent by provider_subscription_id.
-    if event_type != "subscription.created":
-        return {"received": True}
-
-    subscription = data.get("subscription", {}) or {}
-    provider_subscription_id = subscription.get("id")
-    plan = subscription.get("plan")
-    status_value = subscription.get("status")
-    current_period_end = subscription.get("current_period_end")
-
-    if not provider_subscription_id or not plan:
-        return {"received": True}
-
-    credits_granted = CREDITS_PER_MONTH.get(plan, 0)
-
-    # Resolve org_id from the subscription metadata / customer. Polar includes
-    # org metadata; fall back to looking up by customer. For MVP we require the
-    # org to be attached via metadata.org_id.
-    metadata = subscription.get("metadata", {}) or {}
-    org_id = metadata.get("org_id")
+    subscription = event.get("data", {}).get("subscription", {}) or {}
+    org_id = _org_id_from_subscription(subscription)
     if not org_id:
         return {"received": True}
 
@@ -98,20 +158,17 @@ async def polar_webhook(
             text("SET LOCAL app.current_org_id = :org_id"),
             {"org_id": str(org_id)},
         )
-        manager = BillingManager(session, UUID(org_id))
-        await manager.set_subscription(
-            provider="polar",
-            provider_subscription_id=provider_subscription_id,
-            plan=plan,
-            status=status_value or "active",
-            credits_granted=credits_granted,
-            current_period_end=current_period_end,
-        )
-        if credits_granted:
-            await manager.grant_credits(credits_granted, reason="subscription.created")
+        manager = BillingManager(session, org_id)
+        if event_type == "payment.success":
+            await _apply_subscription_event(session, org_id, "xpay", subscription)
+        elif event_type == "payment.failed":
+            await manager.set_subscription(
+                provider="xpay",
+                provider_subscription_id=subscription.get("id", ""),
+                plan=subscription.get("plan", "starter"),
+                status="past_due",
+                credits_granted=0,
+            )
+            # Retry is scheduled by the billing worker (outside this slice);
+            # record the failure so it can be retried.
     return {"received": True}
-
-
-@router.post("/xpay")
-async def xpay_webhook():
-    return {"message": "Not implemented"}

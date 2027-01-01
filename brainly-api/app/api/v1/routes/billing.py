@@ -1,4 +1,4 @@
-"""Billing routes (T10: usage; T11: Polar checkout; portal in T13)."""
+"""Billing routes (T10: usage; T11: Polar checkout; T12: XPay checkout; portal in T13)."""
 
 from http import HTTPStatus
 from uuid import UUID
@@ -11,6 +11,23 @@ from app.api.v1.deps import get_db, get_org_id
 from app.core.config import settings
 from app.services.billing.manager import BillingManager
 from app.services.billing.polar_client import PolarClient, PolarClientError
+from app.services.billing.xpay_client import XPayClient, XPayClientError
+
+SUPPORTED_PROVIDERS = ("polar", "xpay")
+SUPPORTED_PLANS = ("starter", "growth")
+
+
+def _billing_client(provider: str):
+    """Return the billing provider client for ``provider``."""
+    if provider == "polar":
+        return PolarClient(access_token=settings.get_required("POLAR_ACCESS_TOKEN"))
+    if provider == "xpay":
+        return XPayClient(api_key=settings.get_required("XPAY_API_KEY"))
+    raise HTTPException(
+        status_code=HTTPStatus.BAD_REQUEST,
+        detail=f"Provider {provider!r} not implemented",
+    )
+
 
 router = APIRouter(prefix="", tags=["billing"])
 
@@ -39,30 +56,21 @@ async def create_checkout(
     db: AsyncSession = Depends(get_db),
     org_id: UUID = Depends(get_org_id),
 ) -> CheckoutResponse:
-    """Start a checkout session and return the provider's hosted checkout URL.
-
-    Only ``provider:"polar"`` is implemented in T11 (fake Polar first).
-    """
-    if payload.provider != "polar":
-        raise HTTPException(
-            status_code=HTTPStatus.BAD_REQUEST,
-            detail=f"Provider {payload.provider!r} not implemented",
-        )
-    if payload.plan not in ("starter", "growth"):
+    """Start a checkout session and return the provider's hosted checkout URL."""
+    if payload.plan not in SUPPORTED_PLANS:
         raise HTTPException(
             status_code=HTTPStatus.BAD_REQUEST,
             detail=f"Plan {payload.plan!r} not available for checkout",
         )
 
-    token = settings.get_required("POLAR_ACCESS_TOKEN")
-    client = PolarClient(access_token=token)
+    client = _billing_client(payload.provider)
     try:
         url = await client.create_checkout(
             plan=payload.plan,
             success_url=str(payload.success_url),
             cancel_url=str(payload.cancel_url),
         )
-    except PolarClientError as exc:
+    except (PolarClientError, XPayClientError) as exc:
         raise HTTPException(
             status_code=HTTPStatus.BAD_GATEWAY, detail=str(exc)
         ) from exc
