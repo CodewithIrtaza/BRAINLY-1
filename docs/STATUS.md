@@ -12,7 +12,7 @@ _Last updated: 2027-01-01_
 | T06 | Groq cutoff risk: OpenAI-only fallback + quota monitor | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T07 | Neon pause risk: pg_cron heartbeat job | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T08 | Urdu/Roman Urdu detection accuracy benchmark | done | AI agent | 2027-01-01 | 2027-01-01 |
-| T09 | WhatsApp templates client + fake (submit-ready) | todo | � | � | � |
+| T09 | WhatsApp templates client + fake (submit-ready) | done | AI agent | 2027-01-01 | 2027-01-01 |
 | T10 | Usage limits & quotas (credit tracking) | todo | � | � | � |
 | T11 | Billing checkout: Polar fake first (global) | todo | � | � | � |
 | T12 | XPay PKR checkout + webhooks | todo | � | � | � |
