@@ -32,6 +32,7 @@ _Last updated: 2027-01-01_
 | T26 | Live checks for all services | todo | � | � | � |
 | T27 | Deploy pipeline (Cloud Run + Pages + Workers) | todo | � | � | � |
 | T28 | Phase 2 backlog: Should features with contract endpoints | todo | � | � | � |
+| T29 | Landing page S00 (route /) | todo | � | � | � |
 
 ## Environment Health
 
@@ -78,7 +79,7 @@ _Last updated: 2027-01-01_
 
 ## Unpushed commits
 
-`6764fcc` (T02 auth) and `e376fe2` (T03 core E2E) are committed on `wip/T02` but not yet pushed. First push: `git push -u origin wip/T02`.
+`6764fcc` (T02 auth) and `e376fe2` (T03 core E2E) are committed on `wip/T02` but not yet pushed; `b45f947` (T16 actions CRUD + TXT/product_catalog sources + T17 conversations summary/audit-log/api-keys) is committed on `wip/T16-T17` but not yet pushed. First push: `git push -u origin wip/T02` then `git push -u origin wip/T16-T17`.
 
 ## Key Metrics (Target ? Current)
 

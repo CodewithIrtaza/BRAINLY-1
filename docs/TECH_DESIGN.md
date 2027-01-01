@@ -540,6 +540,8 @@ CREATE POLICY org_isolation ON conversations
 | 55 | POST | /api/v1/whatsapp/templates | JWT | `{name, language, category, components}` | `Template` | VALIDATION_ERROR |
 | 56 | POST | /api/v1/whatsapp/templates/{id}/submit | JWT | — | `{status:"submitted"}` | NOT_FOUND, PROVIDER_ERROR |
 | 57 | POST | /api/v1/whatsapp/templates/sync | JWT | — | `{synced: N}` | UNAUTHORIZED, PROVIDER_ERROR |
+| 58 | PATCH | /api/v1/actions/{id} | JWT | `{config}` | `Action` | NOT_FOUND, VALIDATION_ERROR |
+| 59 | DELETE | /api/v1/actions/{id} | JWT | — | `{message:"deleted"}` | NOT_FOUND |
 
 ---
 

@@ -691,6 +691,28 @@ flowchart TD
 - **Risk:** low (planning only).
 - **Status:** todo
 
+### T29 — Landing page S00 (route /)
+- **Milestone:** M1
+- **Goal:** Landing page at `/` explains the product with real UI and gets sign-ups (Start free). Two design halves (top/bottom) compose one static page; no API, no backend.
+- **Story IDs:** US1, US7
+- **Depends on:** none
+- **Type:** frontend-only
+- **API:** None (static)
+- **Backend files:** none
+- **Frontend files:** `brainly-dashboard/src/pages/Landing.tsx` (new), `brainly-dashboard/src/App.tsx` (edit — add `/` route)
+- **Design:** S00-landing-top, S00-landing-bottom (`design/INDEX.md` exports exist: `screen.png` + `code.html` at 1280/375)
+- **Data:** none
+- **Test first:** open `/` in dev dashboard → hero + Start free CTA render (static, no backend)
+- **Acceptance:**
+  1. Input: S00 page loads at `/` → expected: layered hero, questions trace, use cases, integrations, pricing, Start free CTA
+  2. Input: S00 at 375px → expected: hero text scales, single column, CTA tappable (≥44 × 44px)
+  3. Input: DESIGN.md tokens only → expected: no hard-coded colors, sizes, spacing, or radii
+- **Live check:** n/a
+- **Packages:** none
+- **Verify by hand:** run dashboard, open `http://localhost:5173/`, confirm landing renders
+- **Risk:** low.
+- **Status:** todo
+
 > **Note on contradictions resolved:** The PRD marks M29/M30/M42 (Must) as "Team/org model" but MVP is single-user; TECH_DESIGN puts them in Phase 2. These are handled by T28 (Phase 2 backlog) — endpoints 47–50 exist but the `members` table is absent from the MVP model and is a schema change requiring human sign-off. Should items S2,S3,S4,S5,S6,S7,S10,S11,S12,S14,S15,S16 have no contract endpoints and are deferred to post-MVP (outside this plan).
 
 ## Grading table (self-check)
@@ -703,7 +725,7 @@ flowchart TD
 | 4 | No task over size limits | PASS | Each task ≤6 files, ≤5 acceptance bullets, 2–4h |
 | 5 | Every acceptance bullet has input + expected output | PASS | All bullets use "Input: … → expected: …" |
 | 6 | Every task names failing test, live check or n/a, and verify-by-hand | PASS | All 28 tasks have Test first + Live check + Verify by hand |
-| 7 | Every UI task points to a design/ file that exists | PASS | S01–S15 all have `screen.png` + `code.html` at 1280/375 in `design/INDEX.md` (verified on disk) |
+| 7 | Every UI task points to a design/ file that exists | PASS | S00–S15 all have `screen.png` + `code.html` at 1280/375 in `design/INDEX.md` (verified on disk) |
 | 8 | Every endpoint a task uses is in the API contract | PASS | Gap-fix tasks (T14, T15, T16, T18) add missing endpoints and update TECH_DESIGN §5 as part of the task |
 | 9 | Every new table and endpoint has an owner-isolation test | PASS | T05 covers all org tables; per-task isolation tests (T02, T03, T14, T18, etc.) |
 | 10 | Every paid-API endpoint has a limit | PASS | T10 quotas; billing endpoints (T11–T13) gated by credits/plan |

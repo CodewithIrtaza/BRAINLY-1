@@ -183,6 +183,13 @@ async def _delete(client, path, token=None):
     return await client.delete(path, headers=headers)
 
 
+async def _get(client, path, token=None):
+    headers = {}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return await client.get(path, headers=headers)
+
+
 @pytest.mark.asyncio
 async def test_create_action_returns_action(fake_session):
     org_id = uuid4()
@@ -413,3 +420,33 @@ async def test_create_source_product_catalog_type_accepted(fake_session):
     ]
     assert len(sources) == 1
     assert sources[0].org_id == org_id
+
+
+@pytest.mark.asyncio
+async def test_list_actions_empty_and_with_items(fake_session):
+    org_id = uuid4()
+    user_id = uuid4()
+    token = _make_jwt(user_id, org_id)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Empty list first.
+        response = await _get(client, "/api/v1/actions", token=token)
+        assert response.status_code == 200, response.text
+        assert response.json()["items"] == []
+        assert response.json()["total"] == 0
+
+        # Create an action, then list again.
+        await _post(
+            client,
+            "/api/v1/actions",
+            {"type": "sheets", "config": {"spreadsheet_id": "abc"}},
+            token=token,
+        )
+        response = await _get(client, "/api/v1/actions", token=token)
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert len(data["items"]) == 1
+        assert data["total"] == 1
+        assert data["items"][0]["type"] == "sheets"
+        assert data["items"][0]["org_id"] == str(org_id)
