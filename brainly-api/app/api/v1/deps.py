@@ -28,11 +28,14 @@ async def get_db(request: Request) -> AsyncSession:
     async for session in get_session():
         org_id = getattr(request.state, "org_id", None)
         if org_id is not None:
-            await session.execute(
-                text("SET LOCAL app.current_org_id = :org_id"),
-                {"org_id": str(org_id)},
-            )
-        yield session
+            async with session.begin():
+                await session.execute(
+                    text("SET LOCAL app.current_org_id = :org_id"),
+                    {"org_id": str(org_id)},
+                )
+                yield session
+        else:
+            yield session
 
 
 async def get_org_id(

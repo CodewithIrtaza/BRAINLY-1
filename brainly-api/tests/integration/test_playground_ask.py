@@ -11,6 +11,7 @@ No real DATABASE_URL is needed: get_db is overridden with an in-memory
 AsyncSession double. JWT secrets are patched with test-only dummy values.
 """
 
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from uuid import UUID, uuid4
@@ -110,6 +111,11 @@ class FakeSession:
 
     async def aclose(self):
         return None
+
+    @asynccontextmanager
+    async def begin(self):
+        """No-op transaction context manager for test compatibility."""
+        yield self
 
 
 @pytest.fixture

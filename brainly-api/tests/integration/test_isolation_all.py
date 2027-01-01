@@ -7,6 +7,7 @@ No real DATABASE_URL needed: queries run against the in-memory AsyncSession
 double. JWT secrets patched with test-only dummy values.
 """
 
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 import pytest
@@ -107,6 +108,11 @@ class FakeSession:
 
     async def aclose(self):
         return None
+
+    @asynccontextmanager
+    async def begin(self):
+        """No-op transaction context manager for test compatibility."""
+        yield self
 
 
 @pytest.fixture
